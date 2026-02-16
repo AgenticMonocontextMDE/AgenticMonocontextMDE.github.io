@@ -1,9 +1,597 @@
- <!DOCTYPE html>
-<html>
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgenticMonocontextMDE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Lilex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    border-radius: 0 !important;
+  }
+
+  html, body {
+    width: 100%;
+    background: #fff;
+    color: #000;
+    font-family: 'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @media (min-width: 901px) {
+    html, body { height: 100vh; overflow: hidden; }
+  }
+
+  .page {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    min-height: 100vh;
+  }
+
+  @media (min-width: 901px) {
+    .page { height: 100vh; }
+  }
+
+  /* ── TITLE BAR ── */
+  .title-bar {
+    text-align: center;
+    padding: 0.85rem 2rem 0.75rem;
+    border-bottom: 1.5px solid #000;
+  }
+
+  .title-bar h1 {
+    font-family: 'Lilex', monospace;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  /* ── NAV ── */
+  .navbar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 2rem;
+    padding: 0.5rem 2rem;
+    border-bottom: 1.5px solid #000;
+  }
+
+  .navbar a {
+    font-family: 'Lilex', monospace;
+    font-size: 0.52rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #000;
+    font-weight: 500;
+    transition: opacity 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .navbar a:hover { opacity: 0.4; }
+  .gh-icon { width: 13px; height: 13px; }
+
+  /* ── MAIN ── */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    overflow: hidden;
+  }
+
+  /* ── LEFT COLUMN ── */
+  .left-col {
+    border-right: 1.5px solid #000;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    overflow: hidden;
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.5rem 2rem;
+  }
+
+  .hero-title {
+    font-size: clamp(2rem, 4vw, 3.8rem);
+    font-weight: 700;
+    line-height: 0.94;
+    letter-spacing: -0.04em;
+    text-align: center;
+  }
+
+  .hero-title .light { font-weight: 300; }
+
+  .hero-desc {
+    font-size: 0.68rem;
+    line-height: 1.6;
+    margin-top: 1.1rem;
+    max-width: 28rem;
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1.3rem;
+    justify-content: center;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.55rem 1.2rem;
+    font-family: 'Lilex', monospace;
+    font-size: 0.52rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1.5px solid #000;
+    background: #000;
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+
+  .btn:hover { transform: scale(1.03); }
+  .btn svg { width: 12px; height: 12px; fill: currentColor; }
+
+  .btn-disabled {
+    background: #fff;
+    color: #000;
+    opacity: 0.32;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  /* ── CONTEXT TYPES GRID ── */
+  .types-section {
+    border-top: 1.5px solid #000;
+    padding: 0.8rem 2rem 0.9rem;
+  }
+
+  .section-label {
+    font-family: 'Lilex', monospace;
+    font-size: 0.46rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 0.55rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .section-label::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    background: #000;
+  }
+
+  .type-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .type-cell {
+    border: 1px solid #000;
+    padding: 0.4rem 0.55rem;
+    margin-top: -1px;
+    margin-left: -1px;
+  }
+
+  .type-cell:nth-child(-n+3) { margin-top: 0; }
+  .type-cell:nth-child(3n+1) { margin-left: 0; }
+
+  .type-name {
+    font-family: 'Lilex', monospace;
+    font-size: 0.44rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 0.08rem;
+  }
+
+  .type-desc {
+    font-size: 0.58rem;
+    line-height: 1.3;
+  }
+
+  /* ── RIGHT COLUMN: 3x2 FEATURE GRID ── */
+  .right-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+    overflow: hidden;
+  }
+
+  .fp {
+    padding: 0.8rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border-bottom: 1.5px solid #000;
+    /* Thin scrollbar when needed */
+    scrollbar-width: thin;
+    scrollbar-color: #000 transparent;
+  }
+
+  .fp::-webkit-scrollbar { width: 3px; }
+  .fp::-webkit-scrollbar-track { background: transparent; }
+  .fp::-webkit-scrollbar-thumb { background: #000; }
+
+  .fp:nth-child(odd) { border-right: 1.5px solid #000; }
+  .fp:nth-child(5), .fp:nth-child(6) { border-bottom: none; }
+
+  .fp-title {
+    font-family: 'Lilex', monospace;
+    font-size: 0.46rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 0.1rem;
+    flex-shrink: 0;
+  }
+
+  .fp-cat {
+    font-family: 'Lilex', monospace;
+    font-size: 0.38rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .fl {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+  }
+
+  .fi {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    font-size: 0.57rem;
+    line-height: 1.4;
+  }
+
+  .fm {
+    font-family: 'Lilex', monospace;
+    font-size: 0.42rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    min-width: 0.9rem;
+  }
+
+  .fi strong { font-weight: 600; }
+
+  /* ── MCP TOOLS LIST ── */
+  .tool-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .tool-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.18rem 0;
+  }
+
+  .tool-name {
+    font-family: 'Lilex', monospace;
+    font-size: 0.48rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .tool-sep {
+    flex: 1;
+    border-bottom: 1px dotted rgba(0,0,0,0.35);
+    min-width: 0.5rem;
+    position: relative;
+    top: -3px;
+  }
+
+  .tool-purpose {
+    font-size: 0.5rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* ── Evidence & Scopes ── */
+  .concept-block {
+    margin-bottom: 0.45rem;
+  }
+
+  .concept-block:last-child { margin-bottom: 0; }
+
+  .concept-title {
+    font-family: 'Lilex', monospace;
+    font-size: 0.42rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.12rem;
+  }
+
+  .concept-text {
+    font-size: 0.57rem;
+    line-height: 1.45;
+  }
+
+  /* ── BOTTOM BAR ── */
+  .bottombar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 2rem;
+    padding: 0.6rem 2rem;
+    border-top: 1.5px solid #000;
+    font-family: 'Lilex', monospace;
+    font-size: 0.46rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  /* ── LOAD ANIM ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .a { opacity: 0; animation: fadeUp 0.4s ease forwards; }
+  .d1 { animation-delay: 0.03s; }
+  .d2 { animation-delay: 0.08s; }
+  .d3 { animation-delay: 0.15s; }
+  .d4 { animation-delay: 0.24s; }
+  .d5 { animation-delay: 0.3s; }
+  .d6 { animation-delay: 0.34s; }
+  .d7 { animation-delay: 0.38s; }
+  .d8 { animation-delay: 0.42s; }
+  .d9 { animation-delay: 0.46s; }
+  .d10 { animation-delay: 0.5s; }
+
+  /* ── MOBILE ── */
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+
+    .left-col {
+      border-right: none;
+      border-bottom: 1.5px solid #000;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero { padding: 1.5rem 1.2rem; }
+    .hero-title { font-size: clamp(1.6rem, 8vw, 2.8rem); }
+    .types-section { padding: 0.8rem 1.2rem; }
+
+    .right-col {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto;
+    }
+
+    .fp {
+      border-right: none !important;
+      border-bottom: 1.5px solid #000;
+      padding: 1rem 1.2rem;
+      overflow-y: visible;
+    }
+
+    .fp:last-child { border-bottom: none; }
+    .title-bar, .navbar, .bottombar { padding-left: 1.2rem; padding-right: 1.2rem; }
+  }
+</style>
+</head>
 <body>
+<script>const GITHUB_URL = 'https://github.com/AgenticMonocontextMDE/';</script>
+<div class="page">
 
-<h1>AgenticMonocontextMDE.github.io</h1>
-<p>Landing page.</p>
+  <header class="title-bar a d1">
+    <h1>Agentic Monocontext MDE</h1>
+  </header>
 
+  <nav class="navbar a d2">
+    <a href="#docs">Docs</a>
+    <a href="#" onclick="window.open(GITHUB_URL,'_blank');return false;">
+      <svg class="gh-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+  </nav>
+
+  <main class="main">
+
+    <div class="left-col">
+      <section class="hero a d3">
+        <div class="hero-title">
+          Agentic<br><span class="light">Mono</span>context<br>MDE
+        </div>
+        <p class="hero-desc">
+          A context catalogue framework that stores project knowledge as typed, scoped and evidence-backed items in a local SQLite database. Serves task-relevant subsets to AI coding agents via an MCP server under a configurable token budget.
+        </p>
+        <div class="btn-row">
+          <a href="#" onclick="window.open(GITHUB_URL,'_blank');return false;" class="btn">
+            <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+            View on GitHub
+          </a>
+          <span class="btn btn-disabled">View Examples</span>
+        </div>
+      </section>
+
+      <div class="types-section a d4">
+        <div class="section-label">Context Types</div>
+        <div class="type-grid">
+          <div class="type-cell">
+            <div class="type-name">Invariant</div>
+            <div class="type-desc">A rule that must always hold.</div>
+          </div>
+          <div class="type-cell">
+            <div class="type-name">Decision</div>
+            <div class="type-desc">An architectural choice with rationale.</div>
+          </div>
+          <div class="type-cell">
+            <div class="type-name">Contract</div>
+            <div class="type-desc">An interface spec between components.</div>
+          </div>
+          <div class="type-cell">
+            <div class="type-name">Module Note</div>
+            <div class="type-desc">What a module does and how.</div>
+          </div>
+          <div class="type-cell">
+            <div class="type-name">Build/Test Instruction</div>
+            <div class="type-desc">How to build, test or run the project.</div>
+          </div>
+          <div class="type-cell">
+            <div class="type-name">Tool Permission</div>
+            <div class="type-desc">Tools and actions permitted or denied per agent role.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: 3x2 GRID -->
+    <div class="right-col">
+
+      <!-- Context Slicing -->
+      <div class="fp a d5">
+        <div class="fp-title">Context Slicing</div>
+        <div class="fp-cat">Deterministic 5-Step Algorithm</div>
+        <div class="fl">
+          <div class="fi"><span class="fm">01</span><span>Infer relevant files from the task description.</span></div>
+          <div class="fi"><span class="fm">02</span><span>Select items whose <strong>scope</strong> overlaps those files.</span></div>
+          <div class="fi"><span class="fm">03</span><span>Invariants and Tool Permissions are <strong>mandatory</strong>. Contracts high priority. Decisions medium. Notes and Build instructions lower.</span></div>
+          <div class="fi"><span class="fm">04</span><span>Rank by scope specificity, keyword overlap and recency.</span></div>
+          <div class="fi"><span class="fm">05</span><span>Pack items in priority order until the token budget is reached.</span></div>
+        </div>
+      </div>
+
+      <!-- OCL Validation -->
+      <div class="fp a d6">
+        <div class="fp-title">OCL Validation</div>
+        <div class="fp-cat">5 Well-Formedness Constraints</div>
+        <div class="fl">
+          <div class="fi"><span class="fm">01</span><span>Every Invariant needs at least one evidence link with a verification method.</span></div>
+          <div class="fi"><span class="fm">02</span><span>Every Tool Permission must attach to a role with a non-empty scope.</span></div>
+          <div class="fi"><span class="fm">03</span><span>Every Contract must reference a concrete interface location with evidence.</span></div>
+          <div class="fi"><span class="fm">04</span><span>Every scoped item must record a <strong>lastVerifiedCommit</strong>.</span></div>
+          <div class="fi"><span class="fm">05</span><span>No role may have conflicting permissions on overlapping scopes. Rejected on write.</span></div>
+        </div>
+      </div>
+
+      <!-- Drift Detection -->
+      <div class="fp a d7">
+        <div class="fp-title">Drift Detection</div>
+        <div class="fp-cat">Repository Staleness Checks</div>
+        <div class="fl">
+          <div class="fi"><span class="fm">&bull;</span><span>Does the scope glob resolve to at least one existing file?</span></div>
+          <div class="fi"><span class="fm">&bull;</span><span>Do all evidence links still point to real files or URLs?</span></div>
+          <div class="fi"><span class="fm">&bull;</span><span>Is <strong>lastVerifiedCommit</strong> still an ancestor of HEAD?</span></div>
+          <div class="fi"><span class="fm">&bull;</span><span>Failed items are marked <strong>drifted</strong>. They stay in context packs but carry a warning.</span></div>
+        </div>
+      </div>
+
+      <!-- Conformance Monitoring -->
+      <div class="fp a d8">
+        <div class="fp-title">Conformance Monitoring</div>
+        <div class="fp-cat">Runtime Breach Detection</div>
+        <div class="fl">
+          <div class="fi"><span class="fm">&bull;</span><span><strong>Scope breach</strong> when an agent edits a file outside all permitted scopes.</span></div>
+          <div class="fi"><span class="fm">&bull;</span><span><strong>Tool policy breach</strong> when an agent invokes a denied tool.</span></div>
+          <div class="fi"><span class="fm">&bull;</span><span><strong>Invariant breach</strong> when an agent edits a file within an invariant's scope.</span></div>
+          <div class="fi"><span class="fm">&bull;</span><span>Violations are logged to the database for audit.</span></div>
+        </div>
+      </div>
+
+      <!-- MCP Tools -->
+      <div class="fp a d9">
+        <div class="fp-title">MCP Server Tools</div>
+        <div class="fp-cat">7 JSON-RPC Tools via stdio Transport</div>
+        <div class="tool-list">
+          <div class="tool-row">
+            <span class="tool-name">context_upsert</span>
+            <span class="tool-sep"></span>
+            <span class="tool-purpose">Add or update a context item</span>
+          </div>
+          <div class="tool-row">
+            <span class="tool-name">context_delete</span>
+            <span class="tool-sep"></span>
+            <span class="tool-purpose">Remove a context item</span>
+          </div>
+          <div class="tool-row">
+            <span class="tool-name">context_validate</span>
+            <span class="tool-sep"></span>
+            <span class="tool-purpose">Run OCL constraint checks</span>
+          </div>
+          <div class="tool-row">
+            <span class="tool-name">context_search</span>
+            <span class="tool-sep"></span>
+            <span class="tool-purpose">Query by type, scope or keyword</span>
+          </div>
+          <div class="tool-row">
+            <span class="tool-name">context_slice</span>
+            <span class="tool-sep"></span>
+            <span class="tool-purpose">Task-specific context pack</span>
+          </div>
+          <div class="tool-row">
+            <span class="tool-name">context_drift</span>
+            <span class="tool-sep"></span>
+            <span class="tool-purpose">Detect stale or broken items</span>
+          </div>
+          <div class="tool-row">
+            <span class="tool-name">context_status</span>
+            <span class="tool-sep"></span>
+            <span class="tool-purpose">Catalogue health metrics</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Evidence & Scopes -->
+      <div class="fp a d10">
+        <div class="fp-title">Evidence &amp; Scopes</div>
+        <div class="fp-cat">Core Structural Concepts</div>
+        <div class="concept-block">
+          <div class="concept-title">Evidence Links</div>
+          <div class="concept-text">Normative items (Invariants, Contracts) must be backed by evidence: a file path, test name or URL. Each link has a verification method (file exists, test passes, hash match or manual review).</div>
+        </div>
+        <div class="concept-block">
+          <div class="concept-title">Scopes</div>
+          <div class="concept-text">Every item carries a glob pattern like <strong>src/auth/**</strong>. Scopes determine which parts of the codebase the item applies to and control selection during slicing.</div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="bottombar a d10">
+    <span>No External Services</span>
+    <span>MCP Compatible</span>
+  </footer>
+
+</div>
 </body>
-</html> 
+</html>
