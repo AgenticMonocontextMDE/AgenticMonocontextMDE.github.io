@@ -8,583 +8,398 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Lilex:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    border-radius: 0 !important;
-  }
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; border-radius:0 !important; }
+  html, body { width:100%; background:#fff; color:#000; font-family:'IBM Plex Sans',sans-serif; -webkit-font-smoothing:antialiased; }
+  @media(min-width:901px){ html,body{ height:100vh; overflow:hidden; } }
+  .page { display:grid; grid-template-rows:auto auto 1fr auto; min-height:100vh; }
+  @media(min-width:901px){ .page{ height:100vh; } }
 
-  html, body {
-    width: 100%;
-    background: #fff;
-    color: #000;
-    font-family: 'IBM Plex Sans', sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
+  .title-bar { text-align:center; padding:0.9rem 2rem 0.8rem; border-bottom:1.5px solid #000; }
+  .title-bar h1 { font-family:'Lilex',monospace; font-size:0.9rem; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; }
 
-  @media (min-width: 901px) {
-    html, body { height: 100vh; overflow: hidden; }
-  }
+  .navbar { display:flex; justify-content:center; align-items:center; gap:2.5rem; padding:0.6rem 2rem; border-bottom:1.5px solid #000; }
+  .navbar a { font-family:'Lilex',monospace; font-size:0.75rem; letter-spacing:0.08em; text-transform:uppercase; text-decoration:none; color:#000; font-weight:500; transition:opacity .2s; display:inline-flex; align-items:center; gap:0.4rem; cursor:pointer; }
+  .navbar a:hover { opacity:0.4; }
+  .gh-icon { width:15px; height:15px; }
 
-  .page {
-    display: grid;
-    grid-template-rows: auto auto 1fr auto;
-    min-height: 100vh;
-  }
+  .main { display:grid; grid-template-columns:1fr 1fr; overflow:hidden; }
 
-  @media (min-width: 901px) {
-    .page { height: 100vh; }
-  }
+  .left-col { border-right:1.5px solid #000; display:grid; grid-template-rows:1fr auto; overflow:hidden; }
+  .hero { display:flex; flex-direction:column; justify-content:center; padding:1.5rem 2rem; }
+  .hero-title { font-size:clamp(2.2rem,4.2vw,4rem); font-weight:700; line-height:0.94; letter-spacing:-0.04em; text-align:center; }
+  .hero-title .light { font-weight:300; }
+  .hero-desc { font-size:0.88rem; line-height:1.55; margin-top:1.2rem; max-width:30rem; text-align:center; margin-left:auto; margin-right:auto; }
+  .btn-row { display:flex; gap:0.5rem; margin-top:1.4rem; justify-content:center; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:0.45rem; padding:0.6rem 1.3rem; font-family:'Lilex',monospace; font-size:0.7rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; text-decoration:none; border:1.5px solid #000; background:#000; color:#fff; cursor:pointer; transition:transform .2s ease; }
+  .btn:hover { transform:scale(1.03); }
+  .btn svg { width:14px; height:14px; fill:currentColor; }
+  .btn-outline { background:#fff; color:#000; }
 
-  /* ── TITLE BAR ── */
-  .title-bar {
-    text-align: center;
-    padding: 0.9rem 2rem 0.8rem;
-    border-bottom: 1.5px solid #000;
-  }
+  .types-section { border-top:1.5px solid #000; padding:0.8rem 2rem 0.9rem; }
+  .section-label { font-family:'Lilex',monospace; font-size:0.65rem; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; margin-bottom:0.55rem; display:flex; align-items:center; gap:0.45rem; }
+  .section-label::before { content:''; display:inline-block; width:5px; height:5px; background:#000; }
+  .type-grid { display:grid; grid-template-columns:1fr 1fr 1fr; }
+  .type-cell { border:1px solid #000; padding:0.45rem 0.6rem; margin-top:-1px; margin-left:-1px; }
+  .type-cell:nth-child(-n+3){ margin-top:0; }
+  .type-cell:nth-child(3n+1){ margin-left:0; }
+  .type-name { font-family:'Lilex',monospace; font-size:0.6rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; margin-bottom:0.1rem; }
+  .type-desc { font-size:0.75rem; line-height:1.3; }
 
-  .title-bar h1 {
-    font-family: 'Lilex', monospace;
-    font-size: 0.9rem;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-  }
+  .right-col { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr 1fr; overflow:hidden; }
+  .fp { padding:0.9rem 1.3rem; display:flex; flex-direction:column; justify-content:flex-start; overflow-y:auto; overflow-x:hidden; border-bottom:1.5px solid #000; scrollbar-width:thin; scrollbar-color:#000 transparent; }
+  .fp::-webkit-scrollbar { width:3px; }
+  .fp::-webkit-scrollbar-track { background:transparent; }
+  .fp::-webkit-scrollbar-thumb { background:#000; }
+  .fp:nth-child(odd){ border-right:1.5px solid #000; }
+  .fp:nth-child(5),.fp:nth-child(6){ border-bottom:none; }
+  .fp-title { font-family:'Lilex',monospace; font-size:0.7rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; margin-bottom:0.1rem; flex-shrink:0; }
+  .fp-cat { font-family:'Lilex',monospace; font-size:0.55rem; font-weight:500; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:0.5rem; flex-shrink:0; }
+  .fl { display:flex; flex-direction:column; gap:0.3rem; }
+  .fi { display:flex; gap:0.5rem; align-items:baseline; font-size:0.78rem; line-height:1.4; }
+  .fm { font-family:'Lilex',monospace; font-size:0.6rem; font-weight:700; flex-shrink:0; min-width:1rem; }
+  .fi strong { font-weight:600; }
 
-  /* ── NAV ── */
-  .navbar {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 2.5rem;
-    padding: 0.6rem 2rem;
-    border-bottom: 1.5px solid #000;
-  }
+  .tool-list { display:flex; flex-direction:column; gap:0.3rem; }
+  .tool-row { display:flex; flex-wrap:wrap; align-items:baseline; gap:0.1rem 0.5rem; padding:0.15rem 0; }
+  .tool-name { font-family:'Lilex',monospace; font-size:0.68rem; font-weight:600; letter-spacing:0.02em; }
+  .tool-purpose { font-size:0.72rem; line-height:1.4; }
+  .tool-purpose::before { content:'\2014\00a0'; }
 
-  .navbar a {
-    font-family: 'Lilex', monospace;
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    text-decoration: none;
-    color: #000;
-    font-weight: 500;
-    transition: opacity 0.2s;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
+  .concept-block { margin-bottom:0.5rem; }
+  .concept-block:last-child { margin-bottom:0; }
+  .concept-title { font-family:'Lilex',monospace; font-size:0.6rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:0.15rem; }
+  .concept-text { font-size:0.78rem; line-height:1.45; }
 
-  .navbar a:hover { opacity: 0.4; }
-  .gh-icon { width: 15px; height: 15px; }
+  .bottombar { display:flex; justify-content:center; align-items:center; gap:2rem; padding:0.65rem 2rem; border-top:1.5px solid #000; font-family:'Lilex',monospace; font-size:0.65rem; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; }
 
-  /* ── MAIN ── */
-  .main {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    overflow: hidden;
-  }
+  /* ── DIAGRAM OVERLAY ── */
+  .diagram-overlay { position:fixed; inset:0; z-index:1000; background:#fff; display:flex; flex-direction:column; opacity:0; pointer-events:none; transition:opacity .3s ease; }
+  .diagram-overlay.open { opacity:1; pointer-events:auto; }
+  .diagram-topbar { display:flex; justify-content:space-between; align-items:center; padding:0.8rem 2rem; border-bottom:1.5px solid #000; flex-shrink:0; }
+  .diagram-title { font-family:'Lilex',monospace; font-size:0.8rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; }
+  .diagram-controls { display:flex; align-items:center; gap:1rem; }
+  .diagram-hint { font-family:'Lilex',monospace; font-size:0.55rem; letter-spacing:0.06em; text-transform:uppercase; }
+  .diagram-close { width:32px; height:32px; border:1.5px solid #000; background:#000; color:#fff; font-size:1.1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:transform .2s; font-family:'IBM Plex Sans',sans-serif; }
+  .diagram-close:hover { transform:scale(1.03); }
+  .diagram-canvas { flex:1; overflow:hidden; cursor:grab; position:relative; }
+  .diagram-canvas:active { cursor:grabbing; }
+  .diagram-canvas svg { position:absolute; top:0; left:0; transform-origin:0 0; }
 
-  /* ── LEFT COLUMN ── */
-  .left-col {
-    border-right: 1.5px solid #000;
-    display: grid;
-    grid-template-rows: 1fr auto;
-    overflow: hidden;
-  }
+  .uml-node, .uml-edge { opacity:0; transition:opacity .5s ease; }
+  .uml-node.visible, .uml-edge.visible { opacity:1; }
 
-  .hero {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 1.5rem 2rem;
-  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .a { opacity:0; animation:fadeUp .4s ease forwards; }
+  .d1{animation-delay:.03s}.d2{animation-delay:.08s}.d3{animation-delay:.15s}.d4{animation-delay:.24s}.d5{animation-delay:.3s}.d6{animation-delay:.34s}.d7{animation-delay:.38s}.d8{animation-delay:.42s}.d9{animation-delay:.46s}.d10{animation-delay:.5s}
 
-  .hero-title {
-    font-size: clamp(2.2rem, 4.2vw, 4rem);
-    font-weight: 700;
-    line-height: 0.94;
-    letter-spacing: -0.04em;
-    text-align: center;
-  }
-
-  .hero-title .light { font-weight: 300; }
-
-  .hero-desc {
-    font-size: 0.88rem;
-    line-height: 1.55;
-    margin-top: 1.2rem;
-    max-width: 30rem;
-    text-align: center;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .btn-row {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 1.4rem;
-    justify-content: center;
-  }
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.45rem;
-    padding: 0.6rem 1.3rem;
-    font-family: 'Lilex', monospace;
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    text-decoration: none;
-    border: 1.5px solid #000;
-    background: #000;
-    color: #fff;
-    cursor: pointer;
-    transition: transform 0.2s ease;
-  }
-
-  .btn:hover { transform: scale(1.03); }
-  .btn svg { width: 14px; height: 14px; fill: currentColor; }
-
-  .btn-disabled {
-    background: #fff;
-    color: #000;
-    opacity: 0.32;
-    cursor: not-allowed;
-    pointer-events: none;
-  }
-
-  /* ── CONTEXT TYPES GRID ── */
-  .types-section {
-    border-top: 1.5px solid #000;
-    padding: 0.8rem 2rem 0.9rem;
-  }
-
-  .section-label {
-    font-family: 'Lilex', monospace;
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    margin-bottom: 0.55rem;
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-  }
-
-  .section-label::before {
-    content: '';
-    display: inline-block;
-    width: 5px;
-    height: 5px;
-    background: #000;
-  }
-
-  .type-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-  }
-
-  .type-cell {
-    border: 1px solid #000;
-    padding: 0.45rem 0.6rem;
-    margin-top: -1px;
-    margin-left: -1px;
-  }
-
-  .type-cell:nth-child(-n+3) { margin-top: 0; }
-  .type-cell:nth-child(3n+1) { margin-left: 0; }
-
-  .type-name {
-    font-family: 'Lilex', monospace;
-    font-size: 0.6rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    margin-bottom: 0.1rem;
-  }
-
-  .type-desc {
-    font-size: 0.75rem;
-    line-height: 1.3;
-  }
-
-  /* ── RIGHT COLUMN: 3x2 FEATURE GRID ── */
-  .right-col {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr 1fr 1fr;
-    overflow: hidden;
-  }
-
-  .fp {
-    padding: 0.9rem 1.3rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    overflow-y: auto;
-    overflow-x: hidden;
-    border-bottom: 1.5px solid #000;
-    scrollbar-width: thin;
-    scrollbar-color: #000 transparent;
-  }
-
-  .fp::-webkit-scrollbar { width: 3px; }
-  .fp::-webkit-scrollbar-track { background: transparent; }
-  .fp::-webkit-scrollbar-thumb { background: #000; }
-
-  .fp:nth-child(odd) { border-right: 1.5px solid #000; }
-  .fp:nth-child(5), .fp:nth-child(6) { border-bottom: none; }
-
-  .fp-title {
-    font-family: 'Lilex', monospace;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    margin-bottom: 0.1rem;
-    flex-shrink: 0;
-  }
-
-  .fp-cat {
-    font-family: 'Lilex', monospace;
-    font-size: 0.55rem;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    margin-bottom: 0.5rem;
-    flex-shrink: 0;
-  }
-
-  .fl {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-  }
-
-  .fi {
-    display: flex;
-    gap: 0.5rem;
-    align-items: baseline;
-    font-size: 0.78rem;
-    line-height: 1.4;
-  }
-
-  .fm {
-    font-family: 'Lilex', monospace;
-    font-size: 0.6rem;
-    font-weight: 700;
-    flex-shrink: 0;
-    min-width: 1rem;
-  }
-
-  .fi strong { font-weight: 600; }
-
-  /* ── MCP TOOLS LIST ── */
-  .tool-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-  }
-
-  .tool-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.1rem 0.5rem;
-    padding: 0.15rem 0;
-  }
-
-  .tool-name {
-    font-family: 'Lilex', monospace;
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-  }
-
-  .tool-purpose {
-    font-size: 0.72rem;
-    line-height: 1.4;
-  }
-
-  .tool-purpose::before {
-    content: '— ';
-  }
-
-  /* ── Evidence & Scopes ── */
-  .concept-block {
-    margin-bottom: 0.5rem;
-  }
-
-  .concept-block:last-child { margin-bottom: 0; }
-
-  .concept-title {
-    font-family: 'Lilex', monospace;
-    font-size: 0.6rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    margin-bottom: 0.15rem;
-  }
-
-  .concept-text {
-    font-size: 0.78rem;
-    line-height: 1.45;
-  }
-
-  /* ── BOTTOM BAR ── */
-  .bottombar {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 2rem;
-    padding: 0.65rem 2rem;
-    border-top: 1.5px solid #000;
-    font-family: 'Lilex', monospace;
-    font-size: 0.65rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  /* ── LOAD ANIM ── */
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .a { opacity: 0; animation: fadeUp 0.4s ease forwards; }
-  .d1 { animation-delay: 0.03s; }
-  .d2 { animation-delay: 0.08s; }
-  .d3 { animation-delay: 0.15s; }
-  .d4 { animation-delay: 0.24s; }
-  .d5 { animation-delay: 0.3s; }
-  .d6 { animation-delay: 0.34s; }
-  .d7 { animation-delay: 0.38s; }
-  .d8 { animation-delay: 0.42s; }
-  .d9 { animation-delay: 0.46s; }
-  .d10 { animation-delay: 0.5s; }
-
-  /* ── MOBILE ── */
-  @media (max-width: 900px) {
-    .main { grid-template-columns: 1fr; }
-
-    .left-col {
-      border-right: none;
-      border-bottom: 1.5px solid #000;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .hero { padding: 1.5rem 1.2rem; }
-    .hero-title { font-size: clamp(1.8rem, 8vw, 3rem); }
-    .types-section { padding: 0.8rem 1.2rem; }
-
-    .right-col {
-      grid-template-columns: 1fr;
-      grid-template-rows: auto;
-    }
-
-    .fp {
-      border-right: none !important;
-      border-bottom: 1.5px solid #000;
-      padding: 1rem 1.2rem;
-      overflow-y: visible;
-    }
-
-    .fp:last-child { border-bottom: none; }
-    .title-bar, .navbar, .bottombar { padding-left: 1.2rem; padding-right: 1.2rem; }
+  @media(max-width:900px){
+    .main{grid-template-columns:1fr}
+    .left-col{border-right:none;border-bottom:1.5px solid #000;display:flex;flex-direction:column}
+    .hero{padding:1.5rem 1.2rem}.hero-title{font-size:clamp(1.8rem,8vw,3rem)}.types-section{padding:0.8rem 1.2rem}
+    .right-col{grid-template-columns:1fr;grid-template-rows:auto}
+    .fp{border-right:none!important;border-bottom:1.5px solid #000;padding:1rem 1.2rem;overflow-y:visible}
+    .fp:last-child{border-bottom:none}
+    .title-bar,.navbar,.bottombar{padding-left:1.2rem;padding-right:1.2rem}
+    .diagram-topbar{padding:0.8rem 1.2rem}.diagram-hint{display:none}
   }
 </style>
 </head>
 <body>
-<script>const GITHUB_URL = 'https://github.com/AgenticMonocontextMDE/';</script>
+<script>const GITHUB_URL='https://github.com/AgenticMonocontextMDE/';</script>
 <div class="page">
-
-  <header class="title-bar a d1">
-    <h1>Agentic Monocontext MDE</h1>
-  </header>
-
+  <header class="title-bar a d1"><h1>Agentic Monocontext MDE</h1></header>
   <nav class="navbar a d2">
     <a href="#docs">Docs</a>
     <a href="#" onclick="window.open(GITHUB_URL,'_blank');return false;">
       <svg class="gh-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-      GitHub
-    </a>
+      GitHub</a>
   </nav>
-
   <main class="main">
-
     <div class="left-col">
       <section class="hero a d3">
-        <div class="hero-title">
-          Agentic<br><span class="light">Mono</span>context<br>MDE
-        </div>
-        <p class="hero-desc">
-          A context catalogue framework that stores project knowledge as typed, scoped and evidence-backed items in a local SQLite database. Serves task-relevant subsets to AI coding agents via an MCP server under a configurable token budget.
-        </p>
+        <div class="hero-title">Agentic<br><span class="light">Mono</span>context<br>MDE</div>
+        <p class="hero-desc">A context catalogue framework that stores project knowledge as typed, scoped and evidence-backed items in a local SQLite database. Serves task-relevant subsets to AI coding agents via an MCP server under a configurable token budget.</p>
         <div class="btn-row">
           <a href="#" onclick="window.open(GITHUB_URL,'_blank');return false;" class="btn">
             <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-            View on GitHub
-          </a>
-          <span class="btn btn-disabled">View Examples</span>
+            View on GitHub</a>
+          <a href="#" onclick="openDiagram();return false;" class="btn btn-outline">Architecture</a>
         </div>
       </section>
-
       <div class="types-section a d4">
         <div class="section-label">Context Types</div>
         <div class="type-grid">
-          <div class="type-cell">
-            <div class="type-name">Invariant</div>
-            <div class="type-desc">A rule that must always hold.</div>
-          </div>
-          <div class="type-cell">
-            <div class="type-name">Decision</div>
-            <div class="type-desc">An architectural choice with rationale.</div>
-          </div>
-          <div class="type-cell">
-            <div class="type-name">Contract</div>
-            <div class="type-desc">An interface spec between components.</div>
-          </div>
-          <div class="type-cell">
-            <div class="type-name">Module Note</div>
-            <div class="type-desc">What a module does and how.</div>
-          </div>
-          <div class="type-cell">
-            <div class="type-name">Build/Test Instruction</div>
-            <div class="type-desc">How to build, test or run the project.</div>
-          </div>
-          <div class="type-cell">
-            <div class="type-name">Tool Permission</div>
-            <div class="type-desc">Tools and actions permitted or denied per agent role.</div>
-          </div>
+          <div class="type-cell"><div class="type-name">Invariant</div><div class="type-desc">A rule that must always hold.</div></div>
+          <div class="type-cell"><div class="type-name">Decision</div><div class="type-desc">An architectural choice with rationale.</div></div>
+          <div class="type-cell"><div class="type-name">Contract</div><div class="type-desc">An interface spec between components.</div></div>
+          <div class="type-cell"><div class="type-name">Module Note</div><div class="type-desc">What a module does and how.</div></div>
+          <div class="type-cell"><div class="type-name">Build/Test Instruction</div><div class="type-desc">How to build, test or run the project.</div></div>
+          <div class="type-cell"><div class="type-name">Tool Permission</div><div class="type-desc">Tools and actions permitted or denied per agent role.</div></div>
         </div>
       </div>
     </div>
-
-    <!-- RIGHT: 3x2 GRID -->
     <div class="right-col">
-
-      <!-- Context Slicing -->
-      <div class="fp a d5">
-        <div class="fp-title">Context Slicing</div>
-        <div class="fp-cat">Deterministic 5-Step Algorithm</div>
-        <div class="fl">
-          <div class="fi"><span class="fm">01</span><span>Infer relevant files from the task description.</span></div>
-          <div class="fi"><span class="fm">02</span><span>Select items whose <strong>scope</strong> overlaps those files.</span></div>
-          <div class="fi"><span class="fm">03</span><span>Invariants and Tool Permissions are <strong>mandatory</strong>. Contracts high priority. Decisions medium. Notes and Build instructions lower.</span></div>
-          <div class="fi"><span class="fm">04</span><span>Rank by scope specificity, keyword overlap and recency.</span></div>
-          <div class="fi"><span class="fm">05</span><span>Pack items in priority order until the token budget is reached.</span></div>
-        </div>
-      </div>
-
-      <!-- OCL Validation -->
-      <div class="fp a d6">
-        <div class="fp-title">OCL Validation</div>
-        <div class="fp-cat">5 Well-Formedness Constraints</div>
-        <div class="fl">
-          <div class="fi"><span class="fm">01</span><span>Every Invariant needs at least one evidence link with a verification method.</span></div>
-          <div class="fi"><span class="fm">02</span><span>Every Tool Permission must attach to a role with a non-empty scope.</span></div>
-          <div class="fi"><span class="fm">03</span><span>Every Contract must reference a concrete interface location with evidence.</span></div>
-          <div class="fi"><span class="fm">04</span><span>Every scoped item must record a <strong>lastVerifiedCommit</strong>.</span></div>
-          <div class="fi"><span class="fm">05</span><span>No role may have conflicting permissions on overlapping scopes. Rejected on write.</span></div>
-        </div>
-      </div>
-
-      <!-- Drift Detection -->
-      <div class="fp a d7">
-        <div class="fp-title">Drift Detection</div>
-        <div class="fp-cat">Repository Staleness Checks</div>
-        <div class="fl">
-          <div class="fi"><span class="fm">&bull;</span><span>Does the scope glob resolve to at least one existing file?</span></div>
-          <div class="fi"><span class="fm">&bull;</span><span>Do all evidence links still point to real files or URLs?</span></div>
-          <div class="fi"><span class="fm">&bull;</span><span>Is <strong>lastVerifiedCommit</strong> still an ancestor of HEAD?</span></div>
-          <div class="fi"><span class="fm">&bull;</span><span>Failed items are marked <strong>drifted</strong>. They stay in context packs but carry a warning.</span></div>
-        </div>
-      </div>
-
-      <!-- Conformance Monitoring -->
-      <div class="fp a d8">
-        <div class="fp-title">Conformance Monitoring</div>
-        <div class="fp-cat">Runtime Breach Detection</div>
-        <div class="fl">
-          <div class="fi"><span class="fm">&bull;</span><span><strong>Scope breach</strong> when an agent edits a file outside all permitted scopes.</span></div>
-          <div class="fi"><span class="fm">&bull;</span><span><strong>Tool policy breach</strong> when an agent invokes a denied tool.</span></div>
-          <div class="fi"><span class="fm">&bull;</span><span><strong>Invariant breach</strong> when an agent edits a file within an invariant's scope.</span></div>
-          <div class="fi"><span class="fm">&bull;</span><span>Violations are logged to the database for audit.</span></div>
-        </div>
-      </div>
-
-      <!-- MCP Tools -->
-      <div class="fp a d9">
-        <div class="fp-title">MCP Server Tools</div>
-        <div class="fp-cat">7 JSON-RPC Tools via stdio Transport</div>
-        <div class="tool-list">
-          <div class="tool-row">
-            <span class="tool-name">context_upsert</span>
-
-            <span class="tool-purpose">Add or update a context item</span>
-          </div>
-          <div class="tool-row">
-            <span class="tool-name">context_delete</span>
-
-            <span class="tool-purpose">Remove a context item</span>
-          </div>
-          <div class="tool-row">
-            <span class="tool-name">context_validate</span>
-
-            <span class="tool-purpose">Run OCL constraint checks</span>
-          </div>
-          <div class="tool-row">
-            <span class="tool-name">context_search</span>
-
-            <span class="tool-purpose">Query by type, scope or keyword</span>
-          </div>
-          <div class="tool-row">
-            <span class="tool-name">context_slice</span>
-
-            <span class="tool-purpose">Task-specific context pack</span>
-          </div>
-          <div class="tool-row">
-            <span class="tool-name">context_drift</span>
-
-            <span class="tool-purpose">Detect stale or broken items</span>
-          </div>
-          <div class="tool-row">
-            <span class="tool-name">context_status</span>
-
-            <span class="tool-purpose">Catalogue health metrics</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Evidence & Scopes -->
-      <div class="fp a d10">
-        <div class="fp-title">Evidence &amp; Scopes</div>
-        <div class="fp-cat">Core Structural Concepts</div>
-        <div class="concept-block">
-          <div class="concept-title">Evidence Links</div>
-          <div class="concept-text">Normative items (Invariants, Contracts) must be backed by evidence: a file path, test name or URL. Each link has a verification method (file exists, test passes, hash match or manual review).</div>
-        </div>
-        <div class="concept-block">
-          <div class="concept-title">Scopes</div>
-          <div class="concept-text">Every item carries a glob pattern like <strong>src/auth/**</strong>. Scopes determine which parts of the codebase the item applies to and control selection during slicing.</div>
-        </div>
-      </div>
-
+      <div class="fp a d5"><div class="fp-title">Context Slicing</div><div class="fp-cat">Deterministic 5-Step Algorithm</div><div class="fl"><div class="fi"><span class="fm">01</span><span>Infer relevant files from the task description.</span></div><div class="fi"><span class="fm">02</span><span>Select items whose <strong>scope</strong> overlaps those files.</span></div><div class="fi"><span class="fm">03</span><span>Invariants and Tool Permissions are <strong>mandatory</strong>. Contracts high priority. Decisions medium. Notes and Build instructions lower.</span></div><div class="fi"><span class="fm">04</span><span>Rank by scope specificity, keyword overlap and recency.</span></div><div class="fi"><span class="fm">05</span><span>Pack items in priority order until the token budget is reached.</span></div></div></div>
+      <div class="fp a d6"><div class="fp-title">OCL Validation</div><div class="fp-cat">5 Well-Formedness Constraints</div><div class="fl"><div class="fi"><span class="fm">01</span><span>Every Invariant needs at least one evidence link with a verification method.</span></div><div class="fi"><span class="fm">02</span><span>Every Tool Permission must attach to a role with a non-empty scope.</span></div><div class="fi"><span class="fm">03</span><span>Every Contract must reference a concrete interface location with evidence.</span></div><div class="fi"><span class="fm">04</span><span>Every scoped item must record a <strong>lastVerifiedCommit</strong>.</span></div><div class="fi"><span class="fm">05</span><span>No role may have conflicting permissions on overlapping scopes. Rejected on write.</span></div></div></div>
+      <div class="fp a d7"><div class="fp-title">Drift Detection</div><div class="fp-cat">Repository Staleness Checks</div><div class="fl"><div class="fi"><span class="fm">&bull;</span><span>Does the scope glob resolve to at least one existing file?</span></div><div class="fi"><span class="fm">&bull;</span><span>Do all evidence links still point to real files or URLs?</span></div><div class="fi"><span class="fm">&bull;</span><span>Is <strong>lastVerifiedCommit</strong> still an ancestor of HEAD?</span></div><div class="fi"><span class="fm">&bull;</span><span>Failed items are marked <strong>drifted</strong>. They stay in context packs but carry a warning.</span></div></div></div>
+      <div class="fp a d8"><div class="fp-title">Conformance Monitoring</div><div class="fp-cat">Runtime Breach Detection</div><div class="fl"><div class="fi"><span class="fm">&bull;</span><span><strong>Scope breach</strong> when an agent edits a file outside all permitted scopes.</span></div><div class="fi"><span class="fm">&bull;</span><span><strong>Tool policy breach</strong> when an agent invokes a denied tool.</span></div><div class="fi"><span class="fm">&bull;</span><span><strong>Invariant breach</strong> when an agent edits a file within an invariant's scope.</span></div><div class="fi"><span class="fm">&bull;</span><span>Violations are logged to the database for audit.</span></div></div></div>
+      <div class="fp a d9"><div class="fp-title">MCP Server Tools</div><div class="fp-cat">7 JSON-RPC Tools via stdio Transport</div><div class="tool-list"><div class="tool-row"><span class="tool-name">context_upsert</span><span class="tool-purpose">Add or update a context item</span></div><div class="tool-row"><span class="tool-name">context_delete</span><span class="tool-purpose">Remove a context item</span></div><div class="tool-row"><span class="tool-name">context_validate</span><span class="tool-purpose">Run OCL constraint checks</span></div><div class="tool-row"><span class="tool-name">context_search</span><span class="tool-purpose">Query by type, scope or keyword</span></div><div class="tool-row"><span class="tool-name">context_slice</span><span class="tool-purpose">Task-specific context pack</span></div><div class="tool-row"><span class="tool-name">context_drift</span><span class="tool-purpose">Detect stale or broken items</span></div><div class="tool-row"><span class="tool-name">context_status</span><span class="tool-purpose">Catalogue health metrics</span></div></div></div>
+      <div class="fp a d10"><div class="fp-title">Evidence &amp; Scopes</div><div class="fp-cat">Core Structural Concepts</div><div class="concept-block"><div class="concept-title">Evidence Links</div><div class="concept-text">Normative items (Invariants, Contracts) must be backed by evidence: a file path, test name or URL. Each link has a verification method (file exists, test passes, hash match or manual review).</div></div><div class="concept-block"><div class="concept-title">Scopes</div><div class="concept-text">Every item carries a glob pattern like <strong>src/auth/**</strong>. Scopes determine which parts of the codebase the item applies to and control selection during slicing.</div></div></div>
     </div>
   </main>
-
-  <footer class="bottombar a d10">
-    <span>No External Services</span>
-    <span>MCP Compatible</span>
-  </footer>
-
+  <footer class="bottombar a d10"><span>No External Services</span><span>MCP Compatible</span></footer>
 </div>
+
+<div class="diagram-overlay" id="diagramOverlay">
+  <div class="diagram-topbar">
+    <div class="diagram-title">Class Diagram</div>
+    <div class="diagram-controls">
+      <span class="diagram-hint">Scroll to zoom &middot; Drag to pan &middot; Esc to close</span>
+      <button class="diagram-close" onclick="closeDiagram()">&times;</button>
+    </div>
+  </div>
+  <div class="diagram-canvas" id="diagramCanvas"></div>
+</div>
+
+<script>
+const svgNS='http://www.w3.org/2000/svg';
+
+// ── NODE LAYOUT (matching the screenshot's ELK-style arrangement) ──
+// Layer 0: MCPServer (top center)
+// Layer 1: DriftDetector, ContextSlicer, ConformanceMonitor
+// Layer 2: ContextCatalogue (center)
+// Layer 3: ContextItem (left-center), EvidenceLink (center)
+// Layer 4: ContextType (right)
+const N={
+  MCPServer:       {x:440, y:30,  w:230, h:210, stereo:'interface', name:'MCPServer', attrs:[], methods:['context_upsert','context_delete','context_validate','context_search','context_slice','context_drift','context_status'], delay:0},
+  DriftDetector:   {x:40,  y:320, w:270, h:85,  stereo:'service', name:'DriftDetector', attrs:[], methods:['+detectDrift(commit): DriftResult'], delay:1},
+  ContextSlicer:   {x:400, y:320, w:310, h:85,  stereo:'service', name:'ContextSlicer', attrs:[], methods:['+slice(task, tokenBudget): ContextPack'], delay:2},
+  ConformanceMonitor:{x:800,y:320, w:310, h:85,  stereo:'service', name:'ConformanceMonitor', attrs:[], methods:['+checkAction(agentAction): Violation[]'], delay:3},
+  ContextCatalogue:{x:300, y:500, w:310, h:170, stereo:'service', name:'ContextCatalogue', attrs:[], methods:['+upsertItem(item, evidence, detail): String','+deleteItem(id): void','+queryByScope(pattern): ContextItem[]','+validate(): ValidationResult','+getStats(): CatalogStats'], delay:4},
+  ContextItem:     {x:700, y:530, w:280, h:210, stereo:null, name:'ContextItem', attrs:['+String id','+ContextType type','+String statement','+String scope','+ItemStatus status','+Priority priority','+String lastVerifiedCommit'], methods:[], delay:5},
+  EvidenceLink:    {x:300, y:790, w:310, h:170, stereo:null, name:'EvidenceLink', attrs:['+String id','+String uri','+UriType uriType','+VerificationMethod verificationMethod','+EvidenceStatus status'], methods:[], delay:6},
+  ContextType:     {x:750, y:830, w:190, h:200, stereo:'enumeration', name:'ContextType', attrs:['Invariant','Decision','Contract','ModuleNote','BuildTest','ToolPermission'], methods:[], delay:7},
+};
+
+// ── ORTHOGONAL EDGES ──
+// Each edge is an array of [x,y] waypoints forming right-angle segments.
+// Manually routed to avoid node overlap, like ELK orthogonal.
+const edges=[
+  // MCPServer -> DriftDetector (delegates)
+  {pts:[[470,240],[470,280],[175,280],[175,320]], label:'delegates', style:'dashed', delay:8},
+  // MCPServer -> ContextSlicer (delegates)
+  {pts:[[555,240],[555,320]], label:'delegates', style:'dashed', delay:8},
+  // MCPServer -> ConformanceMonitor (delegates)
+  {pts:[[640,240],[640,280],[955,280],[955,320]], label:'delegates', style:'dashed', delay:8},
+  // ContextSlicer -> ContextCatalogue (queries)
+  {pts:[[480,405],[480,500]], label:'queries', style:'dashed', delay:9},
+  // DriftDetector -> ContextCatalogue (inspects)
+  {pts:[[175,405],[175,460],[380,460],[380,500]], label:'inspects', style:'dashed', delay:9},
+  // DriftDetector -> EvidenceLink (verifies)
+  {pts:[[80,405],[80,870],[300,870]], label:'verifies', style:'dashed', delay:10},
+  // ConformanceMonitor -> ContextCatalogue (enforces)
+  {pts:[[880,405],[880,460],[530,460],[530,500]], label:'enforces', style:'dashed', delay:10},
+  // ConformanceMonitor -> ContextItem (validates)
+  {pts:[[1030,405],[1030,480],[840,480],[840,530]], label:'validates', style:'dashed', delay:10},
+  // ContextCatalogue *-- ContextItem (stores 1..*)
+  {pts:[[610,585],[700,585]], label:'stores 1..*', style:'solid', delay:11},
+  // ContextItem *-- EvidenceLink (evidencedBy 0..*)
+  {pts:[[840,740],[840,780],[610,780],[610,790]], label:'evidencedBy 0..*', style:'solid', delay:11},
+  // ContextItem ..> ContextType (classifiedBy)
+  {pts:[[860,740],[860,830]], label:'classifiedBy', style:'dashed', delay:12},
+];
+
+function drawNode(svg, id) {
+  const n=N[id];
+  const g=document.createElementNS(svgNS,'g');
+  g.setAttribute('class','uml-node');
+  g.dataset.delay=n.delay;
+
+  const rect=document.createElementNS(svgNS,'rect');
+  rect.setAttribute('x',n.x); rect.setAttribute('y',n.y);
+  rect.setAttribute('width',n.w); rect.setAttribute('height',n.h);
+  rect.setAttribute('fill','#fff'); rect.setAttribute('stroke','#000'); rect.setAttribute('stroke-width','1.5');
+  g.appendChild(rect);
+
+  let ty=n.y+18;
+  if(n.stereo){
+    const st=document.createElementNS(svgNS,'text');
+    st.setAttribute('x',n.x+n.w/2); st.setAttribute('y',ty);
+    st.setAttribute('text-anchor','middle'); st.setAttribute('font-size','10');
+    st.setAttribute('font-family',"'Lilex',monospace");
+    st.textContent=`\u00AB${n.stereo}\u00BB`;
+    g.appendChild(st); ty+=16;
+  }
+  const nm=document.createElementNS(svgNS,'text');
+  nm.setAttribute('x',n.x+n.w/2); nm.setAttribute('y',ty);
+  nm.setAttribute('text-anchor','middle'); nm.setAttribute('font-size','13');
+  nm.setAttribute('font-weight','700'); nm.setAttribute('font-family',"'IBM Plex Sans',sans-serif");
+  nm.textContent=n.name; g.appendChild(nm); ty+=8;
+
+  if(n.attrs.length||n.methods.length){
+    const d1=document.createElementNS(svgNS,'line');
+    d1.setAttribute('x1',n.x); d1.setAttribute('y1',ty);
+    d1.setAttribute('x2',n.x+n.w); d1.setAttribute('y2',ty);
+    d1.setAttribute('stroke','#000'); d1.setAttribute('stroke-width','1');
+    g.appendChild(d1); ty+=14;
+  }
+  n.attrs.forEach(a=>{
+    const t=document.createElementNS(svgNS,'text');
+    t.setAttribute('x',n.x+10); t.setAttribute('y',ty);
+    t.setAttribute('font-size','11'); t.setAttribute('font-family',"'Lilex',monospace");
+    t.textContent=a; g.appendChild(t); ty+=15;
+  });
+  if(n.attrs.length&&n.methods.length){
+    ty+=2;
+    const d2=document.createElementNS(svgNS,'line');
+    d2.setAttribute('x1',n.x); d2.setAttribute('y1',ty);
+    d2.setAttribute('x2',n.x+n.w); d2.setAttribute('y2',ty);
+    d2.setAttribute('stroke','#000'); d2.setAttribute('stroke-width','1');
+    g.appendChild(d2); ty+=14;
+  }
+  n.methods.forEach(m=>{
+    const t=document.createElementNS(svgNS,'text');
+    t.setAttribute('x',n.x+10); t.setAttribute('y',ty);
+    t.setAttribute('font-size','11'); t.setAttribute('font-family',"'Lilex',monospace");
+    t.textContent=m; g.appendChild(t); ty+=15;
+  });
+  svg.appendChild(g);
+}
+
+function drawEdge(svg, e) {
+  const g=document.createElementNS(svgNS,'g');
+  g.setAttribute('class','uml-edge');
+  g.dataset.delay=e.delay;
+  const pts=e.pts;
+
+  // Composition diamond at start for solid
+  let startIdx=0;
+  if(e.style==='solid'){
+    const p0=pts[0], p1=pts[1];
+    const dx=p1[0]-p0[0], dy=p1[1]-p0[1];
+    const len=Math.sqrt(dx*dx+dy*dy);
+    const ux=dx/len, uy=dy/len;
+    const px=-uy, py=ux;
+    const ds=7;
+    const diamond=document.createElementNS(svgNS,'polygon');
+    diamond.setAttribute('points',
+      `${p0[0]},${p0[1]} ${p0[0]+px*ds},${p0[1]+py*ds} ${p0[0]+ux*ds*2},${p0[1]+uy*ds*2} ${p0[0]-px*ds},${p0[1]-py*ds}`
+    );
+    diamond.setAttribute('fill','#000'); diamond.setAttribute('stroke','#000');
+    g.appendChild(diamond);
+    // Adjust first point past diamond
+    pts[0]=[p0[0]+ux*ds*2, p0[1]+uy*ds*2];
+  }
+
+  // Polyline
+  const pathPts=pts.map(p=>p.join(',')).join(' ');
+  const polyline=document.createElementNS(svgNS,'polyline');
+  polyline.setAttribute('points',pathPts);
+  polyline.setAttribute('fill','none');
+  polyline.setAttribute('stroke','#000');
+  polyline.setAttribute('stroke-width','1.5');
+  if(e.style==='dashed') polyline.setAttribute('stroke-dasharray','7,4');
+  g.appendChild(polyline);
+
+  // Arrowhead at end
+  const last=pts[pts.length-1], prev=pts[pts.length-2];
+  const adx=last[0]-prev[0], ady=last[1]-prev[1];
+  const angle=Math.atan2(ady,adx);
+  const aLen=9;
+  const ax1=last[0]-aLen*Math.cos(angle-0.4);
+  const ay1=last[1]-aLen*Math.sin(angle-0.4);
+  const ax2=last[0]-aLen*Math.cos(angle+0.4);
+  const ay2=last[1]-aLen*Math.sin(angle+0.4);
+  const arrow=document.createElementNS(svgNS,'polygon');
+  arrow.setAttribute('points',`${last[0]},${last[1]} ${ax1},${ay1} ${ax2},${ay2}`);
+  arrow.setAttribute('fill','#000'); arrow.setAttribute('stroke','#000');
+  g.appendChild(arrow);
+
+  // Label at midpoint of middle segment
+  const midI=Math.floor(pts.length/2);
+  const mx=(pts[midI-1][0]+pts[midI][0])/2;
+  const my=(pts[midI-1][1]+pts[midI][1])/2;
+  const lw=e.label.length*7+12;
+  const bg=document.createElementNS(svgNS,'rect');
+  bg.setAttribute('x',mx-lw/2); bg.setAttribute('y',my-11);
+  bg.setAttribute('width',lw); bg.setAttribute('height',16);
+  bg.setAttribute('fill','#fff'); bg.setAttribute('stroke','#000'); bg.setAttribute('stroke-width','0.5');
+  g.appendChild(bg);
+  const lbl=document.createElementNS(svgNS,'text');
+  lbl.setAttribute('x',mx); lbl.setAttribute('y',my+2);
+  lbl.setAttribute('text-anchor','middle'); lbl.setAttribute('font-size','10');
+  lbl.setAttribute('font-weight','600'); lbl.setAttribute('font-family',"'Lilex',monospace");
+  lbl.textContent=e.label;
+  g.appendChild(lbl);
+
+  svg.appendChild(g);
+}
+
+function buildDiagram(){
+  const canvas=document.getElementById('diagramCanvas');
+  const svg=document.createElementNS(svgNS,'svg');
+  svg.setAttribute('width','1150'); svg.setAttribute('height','1080');
+  svg.setAttribute('viewBox','0 0 1150 1080');
+
+  // Layer 1: nodes
+  Object.keys(N).forEach(id=>drawNode(svg,id));
+  // Layer 2: edges ON TOP
+  edges.forEach(e=>drawEdge(svg,{...e, pts:e.pts.map(p=>[...p])}));
+
+  canvas.appendChild(svg);
+  return svg;
+}
+
+// ── ZOOM & PAN ──
+let scale=1,panX=0,panY=0,dragging=false,startX,startY;
+function applyT(svg){svg.style.transform=`translate(${panX}px,${panY}px) scale(${scale})`;}
+
+function setupInteraction(svg){
+  const c=document.getElementById('diagramCanvas');
+  c.addEventListener('wheel',e=>{
+    e.preventDefault();
+    const r=c.getBoundingClientRect();
+    const mx=e.clientX-r.left, my=e.clientY-r.top;
+    const d=e.deltaY>0?0.92:1.08;
+    const ns=Math.min(Math.max(scale*d,0.25),3);
+    panX=mx-(mx-panX)*(ns/scale);
+    panY=my-(my-panY)*(ns/scale);
+    scale=ns; applyT(svg);
+  },{passive:false});
+  c.addEventListener('mousedown',e=>{dragging=true;startX=e.clientX-panX;startY=e.clientY-panY;});
+  window.addEventListener('mousemove',e=>{if(!dragging)return;panX=e.clientX-startX;panY=e.clientY-startY;applyT(svg);});
+  window.addEventListener('mouseup',()=>{dragging=false;});
+  let ltd=0;
+  c.addEventListener('touchstart',e=>{
+    if(e.touches.length===1){dragging=true;startX=e.touches[0].clientX-panX;startY=e.touches[0].clientY-panY;}
+    else if(e.touches.length===2){ltd=Math.hypot(e.touches[1].clientX-e.touches[0].clientX,e.touches[1].clientY-e.touches[0].clientY);}
+  },{passive:true});
+  c.addEventListener('touchmove',e=>{
+    if(e.touches.length===1&&dragging){panX=e.touches[0].clientX-startX;panY=e.touches[0].clientY-startY;applyT(svg);}
+    else if(e.touches.length===2){const d=Math.hypot(e.touches[1].clientX-e.touches[0].clientX,e.touches[1].clientY-e.touches[0].clientY);scale=Math.min(Math.max(scale*(d/ltd),0.25),3);ltd=d;applyT(svg);}
+  },{passive:true});
+  c.addEventListener('touchend',()=>{dragging=false;});
+}
+
+function revealNodes(){
+  document.querySelectorAll('.uml-node,.uml-edge').forEach(el=>{
+    setTimeout(()=>el.classList.add('visible'),150+parseInt(el.dataset.delay||0)*150);
+  });
+}
+
+let built=false, dSvg=null;
+function openDiagram(){
+  document.getElementById('diagramOverlay').classList.add('open');
+  if(!built){dSvg=buildDiagram();setupInteraction(dSvg);built=true;}
+  const c=document.getElementById('diagramCanvas');
+  const is=Math.min(c.clientWidth/1150,c.clientHeight/1080)*0.88;
+  scale=is; panX=(c.clientWidth-1150*is)/2; panY=(c.clientHeight-1080*is)/2;
+  applyT(dSvg);
+  document.querySelectorAll('.uml-node,.uml-edge').forEach(el=>el.classList.remove('visible'));
+  setTimeout(revealNodes,150);
+}
+function closeDiagram(){document.getElementById('diagramOverlay').classList.remove('open');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDiagram();});
+</script>
 </body>
 </html>
