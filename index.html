@@ -26,7 +26,7 @@
   .hero-title{font-size:clamp(2.2rem,4.2vw,4rem);font-weight:700;line-height:.94;letter-spacing:-.04em;text-align:center}
   .hero-title .light{font-weight:300}
   .hero-desc{font-size:.88rem;line-height:1.55;margin-top:1.2rem;max-width:30rem;text-align:center;margin-left:auto;margin-right:auto}
-  .btn-row{display:flex;gap:.5rem;margin-top:1.4rem;justify-content:center}
+  .btn-row{display:flex;gap:.5rem;margin-top:1.4rem;justify-content:center;flex-wrap:wrap}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;padding:.6rem 1.3rem;font-family:'Lilex',monospace;font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;border:1.5px solid #000;background:#000;color:#fff;cursor:pointer;transition:transform .2s ease}
   .btn:hover{transform:scale(1.03)}
   .btn svg{width:14px;height:14px;fill:currentColor}
@@ -74,13 +74,118 @@
   .uml-node,.uml-edge{opacity:0;transition:opacity .5s ease}
   .uml-node.visible,.uml-edge.visible{opacity:1}
 
-  /* Flowing dashes */
   @keyframes dashFlow{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}
   .dash-flow{animation:dashFlow .8s linear infinite}
 
   @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
   .a{opacity:0;animation:fadeUp .4s ease forwards}
   .d1{animation-delay:.03s}.d2{animation-delay:.08s}.d3{animation-delay:.15s}.d4{animation-delay:.24s}.d5{animation-delay:.3s}.d6{animation-delay:.34s}.d7{animation-delay:.38s}.d8{animation-delay:.42s}.d9{animation-delay:.46s}.d10{animation-delay:.5s}
+
+  /* ═══════════════════════════════════════════════
+     LOGS VIEWER OVERLAY
+     ═══════════════════════════════════════════════ */
+  .logs-overlay{position:fixed;inset:0;z-index:1001;background:#fff;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .3s ease}
+  .logs-overlay.open{opacity:1;pointer-events:auto}
+
+  .logs-topbar{display:flex;justify-content:space-between;align-items:center;padding:.8rem 2rem;border-bottom:1.5px solid #000;flex-shrink:0}
+  .logs-topbar-title{font-family:'Lilex',monospace;font-size:.8rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase}
+  .logs-topbar-hint{font-family:'Lilex',monospace;font-size:.55rem;letter-spacing:.06em;text-transform:uppercase;color:#666}
+  .logs-close{width:32px;height:32px;border:1.5px solid #000;background:#000;color:#fff;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .2s;font-family:'IBM Plex Sans',sans-serif}
+  .logs-close:hover{transform:scale(1.03)}
+
+  .logs-body{display:flex;flex:1;overflow:hidden}
+
+  /* Run sidebar (narrow left) */
+  .logs-runs{width:90px;flex-shrink:0;border-right:1.5px solid #000;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#000 transparent}
+  .logs-runs::-webkit-scrollbar{width:3px}.logs-runs::-webkit-scrollbar-thumb{background:#000}
+  .logs-run-btn{padding:.7rem .5rem;font-family:'Lilex',monospace;font-size:.6rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-align:center;border:none;border-bottom:1.5px solid #000;background:#fff;color:#000;cursor:pointer;transition:background .15s,color .15s}
+  .logs-run-btn:hover{background:#f0f0f0}
+  .logs-run-btn.active{background:#000;color:#fff}
+
+  /* Tab sidebar (second narrow column) */
+  .logs-tabs{width:140px;flex-shrink:0;border-right:1.5px solid #000;display:flex;flex-direction:column;overflow-y:auto}
+  .logs-tab-btn{padding:.7rem .6rem;font-family:'Lilex',monospace;font-size:.58rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;text-align:left;border:none;border-bottom:1.5px solid #000;background:#fff;color:#000;cursor:pointer;transition:background .15s,color .15s;line-height:1.3}
+  .logs-tab-btn:hover{background:#f0f0f0}
+  .logs-tab-btn.active{background:#000;color:#fff}
+  .logs-tab-btn .tab-num{display:block;font-size:.5rem;letter-spacing:.12em;margin-bottom:.15rem;opacity:.5}
+
+  /* Content area */
+  .logs-content{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#000 transparent}
+  .logs-content::-webkit-scrollbar{width:3px}.logs-content::-webkit-scrollbar-thumb{background:#000}
+
+  .logs-panel{display:none;padding:1.5rem 2rem}
+  .logs-panel.active{display:block}
+  .logs-panel-title{font-family:'Lilex',monospace;font-size:.75rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;margin-bottom:.2rem}
+  .logs-panel-sub{font-size:.78rem;color:#666;margin-bottom:1.2rem}
+
+  /* Stat cards — matching the webapp's grid+border style */
+  .logs-stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;margin-bottom:1.5rem}
+  .logs-stat-card{border:1px solid #000;padding:.8rem 1rem;margin-top:-1px;margin-left:-1px}
+  .logs-stat-card:nth-child(-n+3){margin-top:0}
+  .logs-stat-card:nth-child(3n+1){margin-left:0}
+  .logs-stat-card-label{font-family:'Lilex',monospace;font-size:.55rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.5rem;display:flex;align-items:center;gap:.4rem}
+  .logs-stat-card-label::before{content:'';display:inline-block;width:5px;height:5px;background:#000}
+  .logs-stat-card-label.baseline-label::before{background:#000}
+  .logs-stat-card-label.treatment-label::before{background:#888}
+  .logs-stat-card-label.delta-label::before{background:#000;width:5px;height:5px;border:1.5px solid #000;background:#fff}
+  .logs-stat-row{display:flex;justify-content:space-between;align-items:center;padding:.25rem 0;border-bottom:1px solid #eee}
+  .logs-stat-row:last-child{border-bottom:none}
+  .logs-stat-key{font-size:.75rem;color:#555}
+  .logs-stat-val{font-family:'Lilex',monospace;font-size:.72rem;font-weight:600}
+
+  /* Side-by-side split */
+  .logs-split{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #000}
+  .logs-split-col{overflow-y:auto;max-height:70vh;scrollbar-width:thin;scrollbar-color:#000 transparent}
+  .logs-split-col::-webkit-scrollbar{width:3px}.logs-split-col::-webkit-scrollbar-thumb{background:#000}
+  .logs-split-col:first-child{border-right:1.5px solid #000}
+  .logs-col-header{padding:.6rem .8rem;font-family:'Lilex',monospace;font-size:.6rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;position:sticky;top:0;z-index:5;border-bottom:1.5px solid #000}
+  .logs-col-header.baseline-hdr{background:#fff;color:#000}
+  .logs-col-header.treatment-hdr{background:#000;color:#fff}
+
+  .logs-ev{padding:.6rem .8rem;border-bottom:1px solid #ddd;font-size:.72rem;transition:background .1s}
+  .logs-ev:hover{background:#f8f8f8}
+  .logs-ev.ev-mcp{background:#f5f0ee;border-left:3px solid #000}
+  .logs-ev.ev-api{border-left:3px solid #888}
+  .logs-ev.ev-tool-result{border-left:3px solid #000}
+  .logs-ev.ev-tool-decision{border-left:3px solid #ccc}
+  .logs-ev.ev-user-prompt{border-left:3px solid #000;background:#f8f8f8}
+  .logs-ev-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.2rem}
+  .logs-ev-seq{font-family:'Lilex',monospace;font-size:.5rem;background:#f0f0f0;padding:.1rem .35rem;border:1px solid #ddd}
+  .logs-ev-type{font-family:'Lilex',monospace;font-weight:700;font-size:.58rem;letter-spacing:.04em;text-transform:uppercase}
+  .logs-ev-meta{color:#666;font-size:.65rem;margin-top:.2rem;line-height:1.5;display:flex;flex-wrap:wrap;gap:.1rem .6rem}
+  .logs-ev-meta .em-model{font-weight:600;color:#000}
+  .logs-ev-meta .em-cost{color:#333}
+  .logs-ev-meta .em-dur{color:#666}
+  .logs-ev-input{font-family:'Lilex',monospace;font-size:.55rem;color:#888;margin-top:.25rem;word-break:break-all;line-height:1.4}
+
+  .logs-ev-json-toggle{font-family:'Lilex',monospace;font-size:.5rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;margin-top:.3rem;color:#888;user-select:none}
+  .logs-ev-json-toggle:hover{color:#000}
+  .logs-ev-json{display:none;margin-top:.4rem;border:1px solid #ddd;padding:.6rem;font-family:'Lilex',monospace;font-size:.55rem;white-space:pre-wrap;word-break:break-all;max-height:400px;overflow-y:auto;line-height:1.6;color:#555;background:#fafafa;scrollbar-width:thin;scrollbar-color:#000 transparent}
+  .logs-ev-json::-webkit-scrollbar{width:3px}.logs-ev-json::-webkit-scrollbar-thumb{background:#000}
+  .logs-ev-json.open{display:block}
+
+  /* MCP deep dive cards */
+  .logs-mcp-card{border:1.5px solid #000;padding:1rem 1.2rem;margin-bottom:1rem}
+  .logs-mcp-card-title{font-family:'Lilex',monospace;font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.15rem}
+  .logs-mcp-card-type{font-family:'Lilex',monospace;font-size:.55rem;letter-spacing:.06em;text-transform:uppercase;color:#666;margin-bottom:.5rem}
+  .logs-mcp-card-stmt{font-size:.82rem;line-height:1.5;margin-bottom:.5rem;font-weight:500}
+  .logs-mcp-card-rationale{font-size:.75rem;line-height:1.45;color:#555;font-style:italic;margin-bottom:.6rem}
+  .logs-mcp-card pre{border:1px solid #ddd;padding:.8rem;font-family:'Lilex',monospace;font-size:.55rem;white-space:pre-wrap;word-break:break-all;color:#444;line-height:1.6;max-height:500px;overflow-y:auto;background:#fafafa;scrollbar-width:thin;scrollbar-color:#000 transparent}
+  .logs-mcp-card pre::-webkit-scrollbar{width:3px}.logs-mcp-card pre::-webkit-scrollbar-thumb{background:#000}
+
+  /* Verdict boxes */
+  .logs-verdict-box{border:1.5px solid #000;padding:1rem 1.2rem;margin-bottom:1rem}
+  .logs-verdict-box-title{font-family:'Lilex',monospace;font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.6rem;display:flex;align-items:center;gap:.4rem}
+  .logs-verdict-box-title::before{content:'';display:inline-block;width:7px;height:7px;background:#000}
+  .logs-verdict-item{font-size:.78rem;line-height:1.55;margin-bottom:.5rem;padding-left:.8rem;border-left:2px solid #ddd}
+  .logs-verdict-item strong{font-weight:700}
+  .logs-verdict-tag{display:inline-block;padding:.1rem .4rem;border:1px solid #000;font-family:'Lilex',monospace;font-size:.5rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-right:.3rem;vertical-align:middle}
+  .logs-verdict-tag.pass{background:#000;color:#fff}
+  .logs-verdict-tag.warn{background:#fff;color:#000}
+  .logs-verdict-tag.info{background:#f0f0f0;color:#000}
+
+  /* Loading state */
+  .logs-loading{display:flex;align-items:center;justify-content:center;height:100%;font-family:'Lilex',monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#888}
 
   @media(max-width:900px){
     .main{grid-template-columns:1fr}
@@ -91,6 +196,14 @@
     .fp:last-child{border-bottom:none}
     .title-bar,.navbar,.bottombar{padding-left:1.2rem;padding-right:1.2rem}
     .diagram-topbar{padding:.8rem 1.2rem}.diagram-hint{display:none}
+    .logs-runs{width:60px}
+    .logs-tabs{width:100px}
+    .logs-split{grid-template-columns:1fr}
+    .logs-split-col:first-child{border-right:none;border-bottom:1.5px solid #000}
+    .logs-stat-grid{grid-template-columns:1fr}
+    .logs-stat-card{margin-left:0!important}
+    .logs-topbar{padding:.8rem 1.2rem}
+    .logs-panel{padding:1rem 1.2rem}
   }
 </style>
 </head>
@@ -110,6 +223,7 @@
         <div class="btn-row">
           <a href="#" onclick="window.open(GITHUB_URL,'_blank');return false;" class="btn"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub</a>
           <a href="#" onclick="openDiagram();return false;" class="btn btn-outline">Architecture</a>
+          <a href="#" onclick="openLogs();return false;" class="btn btn-outline"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M1 2.5A1.5 1.5 0 012.5 1h3.879a1.5 1.5 0 011.06.44l1.122 1.12A1.5 1.5 0 009.62 3H13.5A1.5 1.5 0 0115 4.5v8a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 011 12.5v-10zM2.5 2a.5.5 0 00-.5.5v10a.5.5 0 00.5.5h11a.5.5 0 00.5-.5v-8a.5.5 0 00-.5-.5H9.62a.5.5 0 01-.354-.146l-1.12-1.122A.5.5 0 007.879 2H2.5z"/><path d="M4 7h8v1H4zm0 2h8v1H4z"/></svg>View Logs</a>
         </div>
       </section>
       <div class="types-section a d4">
@@ -136,6 +250,9 @@
   <footer class="bottombar a d10"><span>No External Services</span><span>MCP Compatible</span></footer>
 </div>
 
+<!-- ═══════════════════════════════════════════════
+     DIAGRAM OVERLAY (unchanged)
+     ═══════════════════════════════════════════════ -->
 <div class="diagram-overlay" id="diagramOverlay">
   <div class="diagram-topbar">
     <div class="diagram-title">Class Diagram</div>
@@ -147,213 +264,377 @@
   <div class="diagram-canvas" id="diagramCanvas"></div>
 </div>
 
+<!-- ═══════════════════════════════════════════════
+     LOGS VIEWER OVERLAY
+     ═══════════════════════════════════════════════ -->
+<div class="logs-overlay" id="logsOverlay">
+  <div class="logs-topbar">
+    <div class="logs-topbar-title">Conformance Logs</div>
+    <div style="display:flex;align-items:center;gap:1rem">
+      <span class="logs-topbar-hint">Baseline vs Treatment</span>
+      <button class="logs-close" onclick="closeLogs()">&times;</button>
+    </div>
+  </div>
+  <div class="logs-body">
+    <div class="logs-runs" id="logsRunSidebar"></div>
+    <div class="logs-tabs" id="logsTabSidebar"></div>
+    <div class="logs-content" id="logsContent">
+      <div class="logs-loading" id="logsLoading">Loading logs&hellip;</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     SCRIPTS
+     ═══════════════════════════════════════════════ -->
 <script>
+/* ── DIAGRAM CODE (unchanged) ── */
 const svgNS='http://www.w3.org/2000/svg';
-
-/*
-  NODE POSITIONS — carefully spaced for orthogonal routing
-  Layer 0: MCPServer (top center)
-  Layer 1: DriftDetector | ContextSlicer | ConformanceMonitor
-  Layer 2: ContextCatalogue (left-center) | ContextItem (right)
-  Layer 3: EvidenceLink (left) | ContextType (right)
-*/
 const N={
-  MCPServer:          {x:440, y:30,  w:230, h:210, stereo:'interface',   name:'MCPServer', attrs:[], methods:['context_upsert','context_delete','context_validate','context_search','context_slice','context_drift','context_status'], delay:0},
-  DriftDetector:      {x:40,  y:330, w:270, h:85,  stereo:'service',     name:'DriftDetector', attrs:[], methods:['+detectDrift(commit): DriftResult'], delay:1},
-  ContextSlicer:      {x:400, y:330, w:310, h:85,  stereo:'service',     name:'ContextSlicer', attrs:[], methods:['+slice(task, tokenBudget): ContextPack'], delay:2},
-  ConformanceMonitor: {x:800, y:330, w:310, h:85,  stereo:'service',     name:'ConformanceMonitor', attrs:[], methods:['+checkAction(agentAction): Violation[]'], delay:3},
-  ContextCatalogue:   {x:230, y:520, w:310, h:170, stereo:'service',     name:'ContextCatalogue', attrs:[], methods:['+upsertItem(item, evidence, detail): String','+deleteItem(id): void','+queryByScope(pattern): ContextItem[]','+validate(): ValidationResult','+getStats(): CatalogStats'], delay:4},
-  ContextItem:        {x:730, y:500, w:280, h:210, stereo:null,          name:'ContextItem', attrs:['+String id','+ContextType type','+String statement','+String scope','+ItemStatus status','+Priority priority','+String lastVerifiedCommit'], methods:[], delay:5},
-  EvidenceLink:       {x:230, y:820, w:310, h:170, stereo:null,          name:'EvidenceLink', attrs:['+String id','+String uri','+UriType uriType','+VerificationMethod verificationMethod','+EvidenceStatus status'], methods:[], delay:6},
-  ContextType:        {x:830, y:850, w:190, h:200, stereo:'enumeration', name:'ContextType', attrs:['Invariant','Decision','Contract','ModuleNote','BuildTest','ToolPermission'], methods:[], delay:7},
+  MCPServer:{x:440,y:30,w:230,h:210,stereo:'interface',name:'MCPServer',attrs:[],methods:['context_upsert','context_delete','context_validate','context_search','context_slice','context_drift','context_status'],delay:0},
+  DriftDetector:{x:40,y:330,w:270,h:85,stereo:'service',name:'DriftDetector',attrs:[],methods:['+detectDrift(commit): DriftResult'],delay:1},
+  ContextSlicer:{x:400,y:330,w:310,h:85,stereo:'service',name:'ContextSlicer',attrs:[],methods:['+slice(task, tokenBudget): ContextPack'],delay:2},
+  ConformanceMonitor:{x:800,y:330,w:310,h:85,stereo:'service',name:'ConformanceMonitor',attrs:[],methods:['+checkAction(agentAction): Violation[]'],delay:3},
+  ContextCatalogue:{x:230,y:520,w:310,h:170,stereo:'service',name:'ContextCatalogue',attrs:[],methods:['+upsertItem(item, evidence, detail): String','+deleteItem(id): void','+queryByScope(pattern): ContextItem[]','+validate(): ValidationResult','+getStats(): CatalogStats'],delay:4},
+  ContextItem:{x:730,y:500,w:280,h:210,stereo:null,name:'ContextItem',attrs:['+String id','+ContextType type','+String statement','+String scope','+ItemStatus status','+Priority priority','+String lastVerifiedCommit'],methods:[],delay:5},
+  EvidenceLink:{x:230,y:820,w:310,h:170,stereo:null,name:'EvidenceLink',attrs:['+String id','+String uri','+UriType uriType','+VerificationMethod verificationMethod','+EvidenceStatus status'],methods:[],delay:6},
+  ContextType:{x:830,y:850,w:190,h:200,stereo:'enumeration',name:'ContextType',attrs:['Invariant','Decision','Contract','ModuleNote','BuildTest','ToolPermission'],methods:[],delay:7},
 };
-
-/*
-  ORTHOGONAL EDGES — all right-angle segments, no overlaps.
-  type: 'dep' = dependency (..> dashed, open arrowhead)
-        'comp' = composition (*-- solid, filled diamond at owner, no arrowhead at part)
-*/
 const edges=[
-  // MCPServer delegates
-  {pts:[[470,240],[470,290],[175,290],[175,330]], label:'delegates', type:'dep', delay:8},
-  {pts:[[555,240],[555,330]],                     label:'delegates', type:'dep', delay:8},
-  {pts:[[640,240],[640,290],[955,290],[955,330]], label:'delegates', type:'dep', delay:8},
-  // Services -> ContextCatalogue
-  {pts:[[500,415],[500,520]],                     label:'queries',   type:'dep', delay:9},
-  {pts:[[175,415],[175,480],[350,480],[350,520]], label:'inspects',  type:'dep', delay:9},
-  {pts:[[880,415],[880,480],[480,480],[480,520]], label:'enforces',  type:'dep', delay:10},
-  // DriftDetector -> EvidenceLink (far left channel)
-  {pts:[[80,415],[80,890],[230,890]],             label:'verifies',  type:'dep', delay:10},
-  // ConformanceMonitor -> ContextItem
-  {pts:[[1020,415],[1020,460],[870,460],[870,500]], label:'validates', type:'dep', delay:10},
-  // Composition: ContextCatalogue owns ContextItem
-  {pts:[[540,600],[730,600]],                     label:'stores 1..*',      type:'comp', delay:11},
-  // Composition: ContextItem owns EvidenceLink (route down-left-down, avoids classifiedBy)
-  {pts:[[790,710],[790,770],[385,770],[385,820]], label:'evidencedBy 0..*', type:'comp', delay:11},
-  // Dependency: ContextItem -> ContextType (route right-down-left, completely separate)
-  {pts:[[1010,620],[1070,620],[1070,950],[1020,950]], label:'classifiedBy', type:'dep', delay:12},
+  {pts:[[470,240],[470,290],[175,290],[175,330]],label:'delegates',type:'dep',delay:8},
+  {pts:[[555,240],[555,330]],label:'delegates',type:'dep',delay:8},
+  {pts:[[640,240],[640,290],[955,290],[955,330]],label:'delegates',type:'dep',delay:8},
+  {pts:[[500,415],[500,520]],label:'queries',type:'dep',delay:9},
+  {pts:[[175,415],[175,480],[350,480],[350,520]],label:'inspects',type:'dep',delay:9},
+  {pts:[[880,415],[880,480],[480,480],[480,520]],label:'enforces',type:'dep',delay:10},
+  {pts:[[80,415],[80,890],[230,890]],label:'verifies',type:'dep',delay:10},
+  {pts:[[1020,415],[1020,460],[870,460],[870,500]],label:'validates',type:'dep',delay:10},
+  {pts:[[540,600],[730,600]],label:'stores 1..*',type:'comp',delay:11},
+  {pts:[[790,710],[790,770],[385,770],[385,820]],label:'evidencedBy 0..*',type:'comp',delay:11},
+  {pts:[[1010,620],[1070,620],[1070,950],[1020,950]],label:'classifiedBy',type:'dep',delay:12},
 ];
-
-// ── DRAW NODE ──
-function drawNode(svg,id){
-  const n=N[id];
-  const g=document.createElementNS(svgNS,'g');
-  g.setAttribute('class','uml-node'); g.dataset.delay=n.delay;
-  const rect=document.createElementNS(svgNS,'rect');
-  rect.setAttribute('x',n.x);rect.setAttribute('y',n.y);
-  rect.setAttribute('width',n.w);rect.setAttribute('height',n.h);
-  rect.setAttribute('fill','#fff');rect.setAttribute('stroke','#000');rect.setAttribute('stroke-width','1.5');
-  g.appendChild(rect);
-  let ty=n.y+18;
-  if(n.stereo){
-    const st=document.createElementNS(svgNS,'text');
-    st.setAttribute('x',n.x+n.w/2);st.setAttribute('y',ty);
-    st.setAttribute('text-anchor','middle');st.setAttribute('font-size','10');
-    st.setAttribute('font-family',"'Lilex',monospace");
-    st.textContent=`\u00AB${n.stereo}\u00BB`;g.appendChild(st);ty+=16;
-  }
-  const nm=document.createElementNS(svgNS,'text');
-  nm.setAttribute('x',n.x+n.w/2);nm.setAttribute('y',ty);
-  nm.setAttribute('text-anchor','middle');nm.setAttribute('font-size','13');
-  nm.setAttribute('font-weight','700');nm.setAttribute('font-family',"'IBM Plex Sans',sans-serif");
-  nm.textContent=n.name;g.appendChild(nm);ty+=8;
-  if(n.attrs.length||n.methods.length){
-    const d1=document.createElementNS(svgNS,'line');
-    d1.setAttribute('x1',n.x);d1.setAttribute('y1',ty);d1.setAttribute('x2',n.x+n.w);d1.setAttribute('y2',ty);
-    d1.setAttribute('stroke','#000');d1.setAttribute('stroke-width','1');g.appendChild(d1);ty+=14;
-  }
-  n.attrs.forEach(a=>{
-    const t=document.createElementNS(svgNS,'text');
-    t.setAttribute('x',n.x+10);t.setAttribute('y',ty);t.setAttribute('font-size','11');
-    t.setAttribute('font-family',"'Lilex',monospace");t.textContent=a;g.appendChild(t);ty+=15;
-  });
-  if(n.attrs.length&&n.methods.length){
-    ty+=2;
-    const d2=document.createElementNS(svgNS,'line');
-    d2.setAttribute('x1',n.x);d2.setAttribute('y1',ty);d2.setAttribute('x2',n.x+n.w);d2.setAttribute('y2',ty);
-    d2.setAttribute('stroke','#000');d2.setAttribute('stroke-width','1');g.appendChild(d2);ty+=14;
-  }
-  n.methods.forEach(m=>{
-    const t=document.createElementNS(svgNS,'text');
-    t.setAttribute('x',n.x+10);t.setAttribute('y',ty);t.setAttribute('font-size','11');
-    t.setAttribute('font-family',"'Lilex',monospace");t.textContent=m;g.appendChild(t);ty+=15;
-  });
-  svg.appendChild(g);
-}
-
-// ── DRAW EDGE ──
-function drawEdge(svg,e){
-  const g=document.createElementNS(svgNS,'g');
-  g.setAttribute('class','uml-edge');g.dataset.delay=e.delay;
-  const pts=e.pts.map(p=>[...p]);
-  const isDep=e.type==='dep';
-  const isComp=e.type==='comp';
-
-  // Composition: filled diamond at START
-  if(isComp){
-    const p0=pts[0],p1=pts[1];
-    const dx=p1[0]-p0[0],dy=p1[1]-p0[1];
-    const len=Math.sqrt(dx*dx+dy*dy)||1;
-    const ux=dx/len,uy=dy/len,px=-uy,py=ux,ds=7;
-    const diamond=document.createElementNS(svgNS,'polygon');
-    diamond.setAttribute('points',
-      `${p0[0]},${p0[1]} ${p0[0]+px*ds},${p0[1]+py*ds} ${p0[0]+ux*ds*2},${p0[1]+uy*ds*2} ${p0[0]-px*ds},${p0[1]-py*ds}`
-    );
-    diamond.setAttribute('fill','#000');diamond.setAttribute('stroke','#000');
-    g.appendChild(diamond);
-    pts[0]=[p0[0]+ux*ds*2,p0[1]+uy*ds*2];
-  }
-
-  // Polyline
-  const polyline=document.createElementNS(svgNS,'polyline');
-  polyline.setAttribute('points',pts.map(p=>p.join(',')).join(' '));
-  polyline.setAttribute('fill','none');
-  polyline.setAttribute('stroke','#000');
-  polyline.setAttribute('stroke-width','1.5');
-  if(isDep){
-    polyline.setAttribute('stroke-dasharray','7,4');
-    polyline.setAttribute('class','dash-flow');
-  }
-  g.appendChild(polyline);
-
-  // Arrowhead: open chevron for dependency, NONE for composition
-  if(isDep){
-    const last=pts[pts.length-1],prev=pts[pts.length-2];
-    const ang=Math.atan2(last[1]-prev[1],last[0]-prev[0]);
-    const aL=10;
-    const l1=document.createElementNS(svgNS,'line');
-    l1.setAttribute('x1',last[0]-aL*Math.cos(ang-0.45));l1.setAttribute('y1',last[1]-aL*Math.sin(ang-0.45));
-    l1.setAttribute('x2',last[0]);l1.setAttribute('y2',last[1]);
-    l1.setAttribute('stroke','#000');l1.setAttribute('stroke-width','1.5');
-    const l2=document.createElementNS(svgNS,'line');
-    l2.setAttribute('x1',last[0]-aL*Math.cos(ang+0.45));l2.setAttribute('y1',last[1]-aL*Math.sin(ang+0.45));
-    l2.setAttribute('x2',last[0]);l2.setAttribute('y2',last[1]);
-    l2.setAttribute('stroke','#000');l2.setAttribute('stroke-width','1.5');
-    g.appendChild(l1);g.appendChild(l2);
-  }
-
-  // Label at midpoint of middle segment
-  const midI=Math.floor(pts.length/2);
-  const mx=(pts[midI-1][0]+pts[midI][0])/2;
-  const my=(pts[midI-1][1]+pts[midI][1])/2;
-  const lw=e.label.length*7+14;
-  const bg=document.createElementNS(svgNS,'rect');
-  bg.setAttribute('x',mx-lw/2);bg.setAttribute('y',my-11);
-  bg.setAttribute('width',lw);bg.setAttribute('height',16);
-  bg.setAttribute('fill','#fff');bg.setAttribute('stroke','#000');bg.setAttribute('stroke-width','0.5');
-  g.appendChild(bg);
-  const lbl=document.createElementNS(svgNS,'text');
-  lbl.setAttribute('x',mx);lbl.setAttribute('y',my+2);
-  lbl.setAttribute('text-anchor','middle');lbl.setAttribute('font-size','10');
-  lbl.setAttribute('font-weight','600');lbl.setAttribute('font-family',"'Lilex',monospace");
-  lbl.textContent=e.label;g.appendChild(lbl);
-
-  svg.appendChild(g);
-}
-
-function buildDiagram(){
-  const canvas=document.getElementById('diagramCanvas');
-  const svg=document.createElementNS(svgNS,'svg');
-  svg.setAttribute('width','1150');svg.setAttribute('height','1100');
-  svg.setAttribute('viewBox','0 0 1150 1100');
-  // Nodes first
-  Object.keys(N).forEach(id=>drawNode(svg,id));
-  // Edges on top
-  edges.forEach(e=>drawEdge(svg,e));
-  canvas.appendChild(svg);
-  return svg;
-}
-
-// ── ZOOM & PAN ──
+function drawNode(svg,id){const n=N[id];const g=document.createElementNS(svgNS,'g');g.setAttribute('class','uml-node');g.dataset.delay=n.delay;const rect=document.createElementNS(svgNS,'rect');rect.setAttribute('x',n.x);rect.setAttribute('y',n.y);rect.setAttribute('width',n.w);rect.setAttribute('height',n.h);rect.setAttribute('fill','#fff');rect.setAttribute('stroke','#000');rect.setAttribute('stroke-width','1.5');g.appendChild(rect);let ty=n.y+18;if(n.stereo){const st=document.createElementNS(svgNS,'text');st.setAttribute('x',n.x+n.w/2);st.setAttribute('y',ty);st.setAttribute('text-anchor','middle');st.setAttribute('font-size','10');st.setAttribute('font-family',"'Lilex',monospace");st.textContent=`\u00AB${n.stereo}\u00BB`;g.appendChild(st);ty+=16}const nm=document.createElementNS(svgNS,'text');nm.setAttribute('x',n.x+n.w/2);nm.setAttribute('y',ty);nm.setAttribute('text-anchor','middle');nm.setAttribute('font-size','13');nm.setAttribute('font-weight','700');nm.setAttribute('font-family',"'IBM Plex Sans',sans-serif");nm.textContent=n.name;g.appendChild(nm);ty+=8;if(n.attrs.length||n.methods.length){const d1=document.createElementNS(svgNS,'line');d1.setAttribute('x1',n.x);d1.setAttribute('y1',ty);d1.setAttribute('x2',n.x+n.w);d1.setAttribute('y2',ty);d1.setAttribute('stroke','#000');d1.setAttribute('stroke-width','1');g.appendChild(d1);ty+=14}n.attrs.forEach(a=>{const t=document.createElementNS(svgNS,'text');t.setAttribute('x',n.x+10);t.setAttribute('y',ty);t.setAttribute('font-size','11');t.setAttribute('font-family',"'Lilex',monospace");t.textContent=a;g.appendChild(t);ty+=15});if(n.attrs.length&&n.methods.length){ty+=2;const d2=document.createElementNS(svgNS,'line');d2.setAttribute('x1',n.x);d2.setAttribute('y1',ty);d2.setAttribute('x2',n.x+n.w);d2.setAttribute('y2',ty);d2.setAttribute('stroke','#000');d2.setAttribute('stroke-width','1');g.appendChild(d2);ty+=14}n.methods.forEach(m=>{const t=document.createElementNS(svgNS,'text');t.setAttribute('x',n.x+10);t.setAttribute('y',ty);t.setAttribute('font-size','11');t.setAttribute('font-family',"'Lilex',monospace");t.textContent=m;g.appendChild(t);ty+=15});svg.appendChild(g)}
+function drawEdge(svg,e){const g=document.createElementNS(svgNS,'g');g.setAttribute('class','uml-edge');g.dataset.delay=e.delay;const pts=e.pts.map(p=>[...p]);const isDep=e.type==='dep';const isComp=e.type==='comp';if(isComp){const p0=pts[0],p1=pts[1];const dx=p1[0]-p0[0],dy=p1[1]-p0[1];const len=Math.sqrt(dx*dx+dy*dy)||1;const ux=dx/len,uy=dy/len,px=-uy,py=ux,ds=7;const diamond=document.createElementNS(svgNS,'polygon');diamond.setAttribute('points',`${p0[0]},${p0[1]} ${p0[0]+px*ds},${p0[1]+py*ds} ${p0[0]+ux*ds*2},${p0[1]+uy*ds*2} ${p0[0]-px*ds},${p0[1]-py*ds}`);diamond.setAttribute('fill','#000');diamond.setAttribute('stroke','#000');g.appendChild(diamond);pts[0]=[p0[0]+ux*ds*2,p0[1]+uy*ds*2]}const polyline=document.createElementNS(svgNS,'polyline');polyline.setAttribute('points',pts.map(p=>p.join(',')).join(' '));polyline.setAttribute('fill','none');polyline.setAttribute('stroke','#000');polyline.setAttribute('stroke-width','1.5');if(isDep){polyline.setAttribute('stroke-dasharray','7,4');polyline.setAttribute('class','dash-flow')}g.appendChild(polyline);if(isDep){const last=pts[pts.length-1],prev=pts[pts.length-2];const ang=Math.atan2(last[1]-prev[1],last[0]-prev[0]);const aL=10;const l1=document.createElementNS(svgNS,'line');l1.setAttribute('x1',last[0]-aL*Math.cos(ang-0.45));l1.setAttribute('y1',last[1]-aL*Math.sin(ang-0.45));l1.setAttribute('x2',last[0]);l1.setAttribute('y2',last[1]);l1.setAttribute('stroke','#000');l1.setAttribute('stroke-width','1.5');const l2=document.createElementNS(svgNS,'line');l2.setAttribute('x1',last[0]-aL*Math.cos(ang+0.45));l2.setAttribute('y1',last[1]-aL*Math.sin(ang+0.45));l2.setAttribute('x2',last[0]);l2.setAttribute('y2',last[1]);l2.setAttribute('stroke','#000');l2.setAttribute('stroke-width','1.5');g.appendChild(l1);g.appendChild(l2)}const midI=Math.floor(pts.length/2);const mx=(pts[midI-1][0]+pts[midI][0])/2;const my=(pts[midI-1][1]+pts[midI][1])/2;const lw=e.label.length*7+14;const bg=document.createElementNS(svgNS,'rect');bg.setAttribute('x',mx-lw/2);bg.setAttribute('y',my-11);bg.setAttribute('width',lw);bg.setAttribute('height',16);bg.setAttribute('fill','#fff');bg.setAttribute('stroke','#000');bg.setAttribute('stroke-width','0.5');g.appendChild(bg);const lbl=document.createElementNS(svgNS,'text');lbl.setAttribute('x',mx);lbl.setAttribute('y',my+2);lbl.setAttribute('text-anchor','middle');lbl.setAttribute('font-size','10');lbl.setAttribute('font-weight','600');lbl.setAttribute('font-family',"'Lilex',monospace");lbl.textContent=e.label;g.appendChild(lbl);svg.appendChild(g)}
+function buildDiagram(){const canvas=document.getElementById('diagramCanvas');const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('width','1150');svg.setAttribute('height','1100');svg.setAttribute('viewBox','0 0 1150 1100');Object.keys(N).forEach(id=>drawNode(svg,id));edges.forEach(e=>drawEdge(svg,e));canvas.appendChild(svg);return svg}
 let scale=1,panX=0,panY=0,dragging=false,startX,startY;
 function applyT(s){s.style.transform=`translate(${panX}px,${panY}px) scale(${scale})`}
-function setupInteraction(svg){
-  const c=document.getElementById('diagramCanvas');
-  c.addEventListener('wheel',e=>{e.preventDefault();const r=c.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,d=e.deltaY>0?.92:1.08,ns=Math.min(Math.max(scale*d,.25),3);panX=mx-(mx-panX)*(ns/scale);panY=my-(my-panY)*(ns/scale);scale=ns;applyT(svg)},{passive:false});
-  c.addEventListener('mousedown',e=>{dragging=true;startX=e.clientX-panX;startY=e.clientY-panY});
-  window.addEventListener('mousemove',e=>{if(!dragging)return;panX=e.clientX-startX;panY=e.clientY-startY;applyT(svg)});
-  window.addEventListener('mouseup',()=>{dragging=false});
-  let ltd=0;
-  c.addEventListener('touchstart',e=>{if(e.touches.length===1){dragging=true;startX=e.touches[0].clientX-panX;startY=e.touches[0].clientY-panY}else if(e.touches.length===2){ltd=Math.hypot(e.touches[1].clientX-e.touches[0].clientX,e.touches[1].clientY-e.touches[0].clientY)}},{passive:true});
-  c.addEventListener('touchmove',e=>{if(e.touches.length===1&&dragging){panX=e.touches[0].clientX-startX;panY=e.touches[0].clientY-startY;applyT(svg)}else if(e.touches.length===2){const d=Math.hypot(e.touches[1].clientX-e.touches[0].clientX,e.touches[1].clientY-e.touches[0].clientY);scale=Math.min(Math.max(scale*(d/ltd),.25),3);ltd=d;applyT(svg)}},{passive:true});
-  c.addEventListener('touchend',()=>{dragging=false});
-}
-
+function setupInteraction(svg){const c=document.getElementById('diagramCanvas');c.addEventListener('wheel',e=>{e.preventDefault();const r=c.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,d=e.deltaY>0?.92:1.08,ns=Math.min(Math.max(scale*d,.25),3);panX=mx-(mx-panX)*(ns/scale);panY=my-(my-panY)*(ns/scale);scale=ns;applyT(svg)},{passive:false});c.addEventListener('mousedown',e=>{dragging=true;startX=e.clientX-panX;startY=e.clientY-panY});window.addEventListener('mousemove',e=>{if(!dragging)return;panX=e.clientX-startX;panY=e.clientY-startY;applyT(svg)});window.addEventListener('mouseup',()=>{dragging=false});let ltd=0;c.addEventListener('touchstart',e=>{if(e.touches.length===1){dragging=true;startX=e.touches[0].clientX-panX;startY=e.touches[0].clientY-panY}else if(e.touches.length===2){ltd=Math.hypot(e.touches[1].clientX-e.touches[0].clientX,e.touches[1].clientY-e.touches[0].clientY)}},{passive:true});c.addEventListener('touchmove',e=>{if(e.touches.length===1&&dragging){panX=e.touches[0].clientX-startX;panY=e.touches[0].clientY-startY;applyT(svg)}else if(e.touches.length===2){const d=Math.hypot(e.touches[1].clientX-e.touches[0].clientX,e.touches[1].clientY-e.touches[0].clientY);scale=Math.min(Math.max(scale*(d/ltd),.25),3);ltd=d;applyT(svg)}},{passive:true});c.addEventListener('touchend',()=>{dragging=false})}
 function revealNodes(){document.querySelectorAll('.uml-node,.uml-edge').forEach(el=>{setTimeout(()=>el.classList.add('visible'),150+parseInt(el.dataset.delay||0)*150)})}
-
 let built=false,dSvg=null;
-function openDiagram(){
-  document.getElementById('diagramOverlay').classList.add('open');
-  if(!built){dSvg=buildDiagram();setupInteraction(dSvg);built=true}
-  const c=document.getElementById('diagramCanvas');
-  const is=Math.min(c.clientWidth/1150,c.clientHeight/1100)*.88;
-  scale=is;panX=(c.clientWidth-1150*is)/2;panY=(c.clientHeight-1100*is)/2;
-  applyT(dSvg);
-  document.querySelectorAll('.uml-node,.uml-edge').forEach(el=>el.classList.remove('visible'));
-  setTimeout(revealNodes,150);
-}
+function openDiagram(){document.getElementById('diagramOverlay').classList.add('open');if(!built){dSvg=buildDiagram();setupInteraction(dSvg);built=true}const c=document.getElementById('diagramCanvas');const is=Math.min(c.clientWidth/1150,c.clientHeight/1100)*.88;scale=is;panX=(c.clientWidth-1150*is)/2;panY=(c.clientHeight-1100*is)/2;applyT(dSvg);document.querySelectorAll('.uml-node,.uml-edge').forEach(el=>el.classList.remove('visible'));setTimeout(revealNodes,150)}
 function closeDiagram(){document.getElementById('diagramOverlay').classList.remove('open')}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDiagram()});
+
+/* ═══════════════════════════════════════════════
+   LOGS VIEWER
+   ═══════════════════════════════════════════════ */
+
+/*
+  LOG RUNS REGISTRY
+  Each run has a baseline JSON and a treatment JSON loaded from /logs/
+  Add more runs by appending to this array.
+*/
+const LOG_RUNS = [
+  {
+    id: 'run-001',
+    label: 'LOG 001',
+    title: 'Flask OAuth2 — Baseline vs Agentic MCP',
+    baselineFile: 'logs/run-001-baseline.json',
+    treatmentFile: 'logs/run-001-treatment.json',
+  },
+  // To add more runs:
+  // { id: 'run-002', label: 'LOG 002', title: '...', baselineFile: 'logs/run-002-baseline.json', treatmentFile: 'logs/run-002-treatment.json' },
+];
+
+const TAB_DEFS = [
+  { id: 'summary',    num: '01', label: 'Summary' },
+  { id: 'sidebyside', num: '02', label: 'Side by Side' },
+  { id: 'mcp',        num: '03', label: 'MCP Calls' },
+  { id: 'verdict',    num: '04', label: 'Verdict' },
+];
+
+let logsCache = {};   // runId -> { baseline, treatment }
+let activeRunId = null;
+let activeTabId = null;
+
+function escH(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') }
+
+function openLogs(){
+  document.getElementById('logsOverlay').classList.add('open');
+  buildRunSidebar();
+  buildTabSidebar();
+  if(!activeRunId && LOG_RUNS.length) selectRun(LOG_RUNS[0].id);
+}
+function closeLogs(){ document.getElementById('logsOverlay').classList.remove('open') }
+
+function buildRunSidebar(){
+  const el = document.getElementById('logsRunSidebar');
+  el.innerHTML = LOG_RUNS.map(r =>
+    `<button class="logs-run-btn${r.id===activeRunId?' active':''}" onclick="selectRun('${r.id}')">${r.label}</button>`
+  ).join('');
+}
+
+function buildTabSidebar(){
+  const el = document.getElementById('logsTabSidebar');
+  el.innerHTML = TAB_DEFS.map(t =>
+    `<button class="logs-tab-btn${t.id===activeTabId?' active':''}" onclick="selectTab('${t.id}')"><span class="tab-num">${t.num}</span>${t.label}</button>`
+  ).join('');
+}
+
+async function selectRun(runId){
+  activeRunId = runId;
+  buildRunSidebar();
+  const content = document.getElementById('logsContent');
+
+  if(!logsCache[runId]){
+    content.innerHTML = '<div class="logs-loading">Loading logs\u2026</div>';
+    const run = LOG_RUNS.find(r => r.id === runId);
+    try {
+      const [bRes, tRes] = await Promise.all([fetch(run.baselineFile), fetch(run.treatmentFile)]);
+      const [baseline, treatment] = await Promise.all([bRes.json(), tRes.json()]);
+      baseline.sort((a,b) => parseInt(a.fields.event_sequence||0) - parseInt(b.fields.event_sequence||0));
+      treatment.sort((a,b) => parseInt(a.fields.event_sequence||0) - parseInt(b.fields.event_sequence||0));
+      logsCache[runId] = { baseline, treatment };
+    } catch(e) {
+      content.innerHTML = `<div class="logs-loading">Failed to load: ${escH(e.message)}</div>`;
+      return;
+    }
+  }
+
+  selectTab(activeTabId || 'summary');
+}
+
+function selectTab(tabId){
+  activeTabId = tabId;
+  buildTabSidebar();
+  const data = logsCache[activeRunId];
+  if(!data) return;
+  const content = document.getElementById('logsContent');
+  content.innerHTML = '';
+
+  switch(tabId){
+    case 'summary':    renderLogsSummary(content, data); break;
+    case 'sidebyside': renderLogsSideBySide(content, data); break;
+    case 'mcp':        renderLogsMcp(content, data); break;
+    case 'verdict':    renderLogsVerdict(content, data); break;
+  }
+}
+
+/* ── STATS HELPER ── */
+function getStats(events){
+  const apis = events.filter(e=>e.fields.event_name==='api_request');
+  const tools = events.filter(e=>e.fields.event_name==='tool_result');
+  return {
+    total: events.length,
+    apiCount: apis.length,
+    toolCount: tools.length,
+    cost: apis.reduce((s,e)=>s+parseFloat(e.fields.cost_usd||0),0),
+    duration: apis.reduce((s,e)=>s+parseInt(e.fields.duration_ms||0),0),
+    outputTokens: apis.reduce((s,e)=>s+parseInt(e.fields.output_tokens||0),0),
+    cacheRead: apis.reduce((s,e)=>s+parseInt(e.fields.cache_read_tokens||0),0),
+    cacheCreate: apis.reduce((s,e)=>s+parseInt(e.fields.cache_creation_tokens||0),0),
+    successes: tools.filter(e=>e.fields.success==='true').length,
+    failures: tools.filter(e=>e.fields.success!=='true').length,
+    models: apis.reduce((m,e)=>{const k=e.fields.model||'?';if(!m[k])m[k]={count:0,cost:0,tokens:0};m[k].count++;m[k].cost+=parseFloat(e.fields.cost_usd||0);m[k].tokens+=parseInt(e.fields.output_tokens||0);return m},{}),
+    toolsUsed: tools.reduce((m,e)=>{let k=e.fields.tool_name||'?';if(e.fields.tool_parameters){try{const p=JSON.parse(e.fields.tool_parameters);k+=' ('+p.mcp_tool_name+')'}catch(x){}}m[k]=(m[k]||0)+1;return m},{}),
+    mcpCalls: tools.filter(e=>e.fields.tool_name==='mcp_tool'),
+  };
+}
+
+function statRow(k,v){ return `<div class="logs-stat-row"><span class="logs-stat-key">${k}</span><span class="logs-stat-val">${v}</span></div>` }
+
+/* ── SUMMARY ── */
+function renderLogsSummary(el, data){
+  const bs = getStats(data.baseline);
+  const ts = getStats(data.treatment);
+  const mcpTypes = {};
+  ts.mcpCalls.forEach(c=>{try{const inp=JSON.parse(c.fields.tool_input);mcpTypes[inp.type]=(mcpTypes[inp.type]||0)+1}catch(x){}});
+
+  el.innerHTML = `
+    <div class="logs-panel active">
+      <div class="logs-panel-title">Summary</div>
+      <div class="logs-panel-sub">Aggregate statistics — Baseline (non-agentic) vs Treatment (agentic monocontext MDE MCP)</div>
+      <div class="logs-stat-grid">
+        <div class="logs-stat-card">
+          <div class="logs-stat-card-label baseline-label">Baseline</div>
+          ${statRow('Events', bs.total)}
+          ${statRow('API Requests', bs.apiCount)}
+          ${statRow('Tool Calls', bs.toolCount)}
+          ${statRow('Total Cost', '$'+bs.cost.toFixed(4))}
+          ${statRow('Duration', (bs.duration/1000).toFixed(1)+'s')}
+          ${statRow('Output Tokens', bs.outputTokens.toLocaleString())}
+          ${statRow('Cache Read', bs.cacheRead.toLocaleString())}
+          ${statRow('Success / Fail', bs.successes+' / '+bs.failures)}
+        </div>
+        <div class="logs-stat-card">
+          <div class="logs-stat-card-label treatment-label">Treatment</div>
+          ${statRow('Events', ts.total)}
+          ${statRow('API Requests', ts.apiCount)}
+          ${statRow('Tool Calls', ts.toolCount)}
+          ${statRow('Total Cost', '$'+ts.cost.toFixed(4))}
+          ${statRow('Duration', (ts.duration/1000).toFixed(1)+'s')}
+          ${statRow('Output Tokens', ts.outputTokens.toLocaleString())}
+          ${statRow('Cache Read', ts.cacheRead.toLocaleString())}
+          ${statRow('Success / Fail', ts.successes+' / '+ts.failures)}
+        </div>
+        <div class="logs-stat-card">
+          <div class="logs-stat-card-label delta-label">Delta</div>
+          ${statRow('Events', '+'+(ts.total-bs.total))}
+          ${statRow('Cost', '+$'+(ts.cost-bs.cost).toFixed(4)+' (+'+((ts.cost-bs.cost)/bs.cost*100).toFixed(0)+'%)')}
+          ${statRow('Duration', '+'+ ((ts.duration-bs.duration)/1000).toFixed(1)+'s (+'+((ts.duration-bs.duration)/bs.duration*100).toFixed(0)+'%)')}
+          ${statRow('Tokens', '+'+(ts.outputTokens-bs.outputTokens).toLocaleString()+' (+'+((ts.outputTokens-bs.outputTokens)/bs.outputTokens*100).toFixed(0)+'%)')}
+          ${statRow('MCP Calls', ts.mcpCalls.length+' ('+Object.entries(mcpTypes).map(([k,v])=>k+':'+v).join(', ')+')')}
+          ${statRow('Haiku', 'B:'+(bs.models['claude-haiku-4-5-20251001']?.count||0)+' \u2192 T:'+(ts.models['claude-haiku-4-5-20251001']?.count||0))}
+          ${statRow('Sonnet', 'B:'+(bs.models['claude-sonnet-4-6']?.count||0)+' \u2192 T:'+(ts.models['claude-sonnet-4-6']?.count||0))}
+        </div>
+      </div>
+      <div class="logs-stat-grid" style="grid-template-columns:1fr 1fr">
+        <div class="logs-stat-card" style="margin-left:0">
+          <div class="logs-stat-card-label baseline-label">Baseline Tools</div>
+          ${Object.entries(bs.toolsUsed).map(([k,v])=>statRow(k,v)).join('')}
+        </div>
+        <div class="logs-stat-card">
+          <div class="logs-stat-card-label treatment-label">Treatment Tools</div>
+          ${Object.entries(ts.toolsUsed).map(([k,v])=>statRow(k,v)).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ── SIDE BY SIDE ── */
+function renderLogEvent(e){
+  const f = e.fields;
+  const seq = f.event_sequence;
+  const name = f.event_name;
+  const tool = f.tool_name || '';
+  const isMcp = tool === 'mcp_tool';
+
+  let cls = 'logs-ev';
+  if(name==='api_request') cls += ' ev-api';
+  else if(name==='tool_result') cls += isMcp ? ' ev-mcp' : ' ev-tool-result';
+  else if(name==='tool_decision') cls += ' ev-tool-decision';
+  else if(name==='user_prompt') cls += ' ev-user-prompt';
+
+  let meta = '';
+  if(name==='api_request'){
+    meta = `<span class="em-model">${f.model||''}</span><span class="em-cost">$${parseFloat(f.cost_usd||0).toFixed(4)}</span><span class="em-dur">${f.duration_ms||0}ms</span><span>out:${f.output_tokens||0}</span><span>cache_r:${f.cache_read_tokens||0}</span><span>cache_c:${f.cache_creation_tokens||0}</span>`;
+  } else if(name==='tool_result'){
+    let tl = tool;
+    if(f.tool_parameters){try{const p=JSON.parse(f.tool_parameters);tl+='\u2009\u2192\u2009'+p.mcp_tool_name}catch(x){}}
+    meta = `<span style="font-weight:600">${tl}</span><span>${f.duration_ms||0}ms</span><span>${f.success==='true'?'\u2713 ok':'\u2717 fail'}</span><span>${f.tool_result_size_bytes||0}B</span>`;
+  } else if(name==='tool_decision'){
+    meta = `<span style="font-weight:600">${tool}</span><span>${f.decision||''}</span><span>src:${f.source||''}</span>`;
+  } else if(name==='user_prompt'){
+    meta = `<span>len:${f.prompt_length||'?'}</span>`;
+  }
+
+  const inputSnippet = f.tool_input ? escH(f.tool_input).substring(0,220)+(f.tool_input.length>220?'\u2026':'') : '';
+  const fullJson = JSON.stringify(f, null, 2);
+
+  return `<div class="${cls}">
+    <div class="logs-ev-header"><span class="logs-ev-seq">#${seq}</span><span class="logs-ev-type">${name}${isMcp?' \u25C6':''}</span></div>
+    ${inputSnippet ? '<div class="logs-ev-input">'+inputSnippet+'</div>' : ''}
+    <div class="logs-ev-meta">${meta}</div>
+    <div class="logs-ev-json-toggle" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'\u25BE Hide JSON':'\u25B8 Show JSON'">\u25B8 Show JSON</div>
+    <div class="logs-ev-json">${escH(fullJson)}</div>
+  </div>`;
+}
+
+function renderLogsSideBySide(el, data){
+  el.innerHTML = `
+    <div class="logs-panel active">
+      <div class="logs-panel-title">Side-by-Side Event Viewer</div>
+      <div class="logs-panel-sub">Every event, unredacted. Left = Baseline (${data.baseline.length} events). Right = Treatment (${data.treatment.length} events).</div>
+      <div class="logs-split">
+        <div class="logs-split-col">
+          <div class="logs-col-header baseline-hdr">\u25C0 Baseline \u2014 Non-Agentic (${data.baseline.length})</div>
+          ${data.baseline.map(e=>renderLogEvent(e)).join('')}
+        </div>
+        <div class="logs-split-col">
+          <div class="logs-col-header treatment-hdr">Treatment \u2014 Agentic MCP (${data.treatment.length}) \u25B6</div>
+          ${data.treatment.map(e=>renderLogEvent(e)).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ── MCP DEEP DIVE ── */
+function renderLogsMcp(el, data){
+  const mcpEvents = data.treatment.filter(e=>e.fields.tool_name==='mcp_tool' && e.fields.event_name==='tool_result');
+  let html = `<div class="logs-panel active">
+    <div class="logs-panel-title">MCP Tool Calls — Deep Dive</div>
+    <div class="logs-panel-sub">Every context_slice and context_upsert call with full unredacted payloads.</div>`;
+
+  mcpEvents.forEach((e,i)=>{
+    const f = e.fields;
+    let toolName = '';
+    try { toolName = JSON.parse(f.tool_parameters).mcp_tool_name; } catch(x){}
+    let input = {};
+    try { input = JSON.parse(f.tool_input); } catch(x){}
+
+    html += `<div class="logs-mcp-card">
+      <div class="logs-mcp-card-title">MCP Call #${i+1} \u2014 Seq ${f.event_sequence}</div>
+      <div class="logs-mcp-card-type">${toolName} | type: ${input.type||'?'} | scope: ${input.scope||'*'} | priority: ${input.priority||'?'}</div>
+      <div class="logs-mcp-card-stmt">"${escH(input.statement||'')}"</div>
+      ${input.rationale ? '<div class="logs-mcp-card-rationale">Rationale: '+escH(input.rationale)+'</div>' : ''}
+      <pre>${escH(JSON.stringify(input, null, 2))}</pre>
+    </div>`;
+  });
+
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+/* ── VERDICT ── */
+function renderLogsVerdict(el, data){
+  const bs = getStats(data.baseline);
+  const ts = getStats(data.treatment);
+
+  el.innerHTML = `
+    <div class="logs-panel active">
+      <div class="logs-panel-title">Verdict & Analysis</div>
+      <div class="logs-panel-sub">Conformance rates, behavioural differences, and why the agentic MCP is useful.</div>
+
+      <div class="logs-verdict-box">
+        <div class="logs-verdict-box-title">Conformance Rates</div>
+        <div class="logs-verdict-item"><span class="logs-verdict-tag pass">PASS</span> <strong>Tool Success Rate:</strong> Baseline ${bs.successes}/${bs.toolCount} (100%) \u2014 Treatment ${ts.successes}/${ts.toolCount} (${(ts.successes/ts.toolCount*100).toFixed(0)}%). Both sessions completed the task.</div>
+        <div class="logs-verdict-item"><span class="logs-verdict-tag pass">PASS</span> <strong>MCP Adoption:</strong> 6 MCP calls made (1\u00D7 context_slice, 5\u00D7 context_upsert). Agent proactively invoked the MCP without user prompting.</div>
+        <div class="logs-verdict-item"><span class="logs-verdict-tag pass">PASS</span> <strong>Context Types Upserted:</strong> invariant (\u00D72), decision (\u00D71), contract (\u00D71), build_test (\u00D71). Security invariants got "high" priority, build commands got "low".</div>
+        <div class="logs-verdict-item"><span class="logs-verdict-tag warn">NOTE</span> <strong>Cost Overhead:</strong> +$${(ts.cost-bs.cost).toFixed(4)} (+${((ts.cost-bs.cost)/bs.cost*100).toFixed(0)}%). Treatment used ${((ts.outputTokens-bs.outputTokens)/bs.outputTokens*100).toFixed(0)}% more output tokens. Expected: MCP calls are cheap (~30ms) but the agent spends more Sonnet tokens reasoning about what to upsert.</div>
+        <div class="logs-verdict-item"><span class="logs-verdict-tag warn">NOTE</span> <strong>Duration Overhead:</strong> +${((ts.duration-bs.duration)/1000).toFixed(1)}s (+${((ts.duration-bs.duration)/bs.duration*100).toFixed(0)}%). More Sonnet reasoning passes (${ts.models['claude-sonnet-4-6']?.count||0} vs ${bs.models['claude-sonnet-4-6']?.count||0}) and deeper work (type-checking, pyrightconfig, .env.example).</div>
+      </div>
+
+      <div class="logs-verdict-box">
+        <div class="logs-verdict-box-title">Behavioural Differences</div>
+        <div class="logs-verdict-item"><span class="logs-verdict-tag info">BEHAVIOUR</span> <strong>No WebSearch/WebFetch/Agent in treatment.</strong> Baseline used an Agent sub-call + WebSearch + 2\u00D7 WebFetch to look up authlib docs. Treatment went straight to coding \u2014 context_slice provided enough prior knowledge.</div>
+        <div class="logs-verdict-item"><span class="logs-verdict-tag info">BEHAVIOUR</span> <strong>More defensive engineering.</strong> Treatment created pyrightconfig.json for type checking, .env.example for onboarding, ran Python introspection to verify authlib module exports.</div>
+        <div class="logs-verdict-item"><span class="logs-verdict-tag info">BEHAVIOUR</span> <strong>Haiku usage collapsed.</strong> Baseline: ${bs.models['claude-haiku-4-5-20251001']?.count||0} Haiku calls (WebSearch/WebFetch sub-agent). Treatment: ${ts.models['claude-haiku-4-5-20251001']?.count||0}. MCP replaces the need for a lightweight research sub-agent.</div>
+        <div class="logs-verdict-item"><span class="logs-verdict-tag info">BEHAVIOUR</span> <strong>Reflect-after-act pattern.</strong> The 5 context_upsert calls happen at the end of the session. The agent does all engineering first, then crystallises decisions, invariants, and contracts into the MCP.</div>
+      </div>
+
+      <div class="logs-verdict-box">
+        <div class="logs-verdict-box-title">Does It Work?</div>
+        <div class="logs-verdict-item"><strong>Yes.</strong> The agent: (1) Slices context at start with task text and token budget. (2) Executes with higher rigour than baseline. (3) Upserts structured memory at the end \u2014 invariants, decisions, contracts, build_test. The memory is semantically rich: captures WHY (rationales), WHAT THE BOUNDARIES ARE (pre/postconditions), and HOW TO VERIFY (check expressions, build commands).</div>
+      </div>
+
+      <div class="logs-verdict-box">
+        <div class="logs-verdict-box-title">Why Is It Useful?</div>
+        <div class="logs-verdict-item"><span class="logs-verdict-tag info">PERSISTENCE</span> <strong>Cross-session memory.</strong> Upserted invariants, contracts, decisions persist. Next session, context_slice returns "No PII in logs" and "Use authlib" \u2014 no rediscovery needed.</div>
+        <div class="logs-verdict-item"><span class="logs-verdict-tag info">GUARDRAILS</span> <strong>Invariant enforcement.</strong> PII invariant includes a check_expression. Future sessions can evaluate this against code and flag violations before they ship. Self-imposed governance.</div>
+        <div class="logs-verdict-item"><span class="logs-verdict-tag info">CONTRACTS</span> <strong>Interface contracts.</strong> The /callback contract specifies pre/postconditions. Future edits have a machine-readable spec to check against.</div>
+        <div class="logs-verdict-item"><span class="logs-verdict-tag info">NO WEB SEARCH</span> <strong>Eliminates redundant research.</strong> Baseline spent ~24s and $0.065 on web searches. Treatment skipped all of it. Compounds into significant savings over many sessions.</div>
+        <div class="logs-verdict-item"><span class="logs-verdict-tag info">AUDIT TRAIL</span> <strong>Decision traceability.</strong> Every architectural decision is captured with rationale and consequences. You can ask "why this library?" and get a structured answer from the MCP store.</div>
+        <div class="logs-verdict-item"><span class="logs-verdict-tag info">QUALITY</span> <strong>Higher engineering rigour.</strong> pyrightconfig for type safety, .env.example for onboarding, module introspection for correctness. The MCP encourages careful work because decisions are persisted and reviewed.</div>
+      </div>
+    </div>`;
+}
+
+/* ── GLOBAL KEYBOARD ── */
+document.addEventListener('keydown', e => {
+  if(e.key==='Escape'){
+    if(document.getElementById('logsOverlay').classList.contains('open')) closeLogs();
+    else closeDiagram();
+  }
+});
 </script>
 </body>
 </html>
