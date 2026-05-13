@@ -1,0 +1,98 @@
+{
+  "id": "tc1_2",
+  "label": "TC1 IT.2",
+  "fullLabel": "TEST CASE 1 IT.2",
+  "title": "Flask OAuth2 — Authenticated /me endpoint (IT.2)",
+  "taskType": "Implementation",
+  "prompts": [
+    {
+      "turn": 1,
+      "text": "Add an authenticated /me endpoint that returns the current user as JSON."
+    }
+  ],
+  "verdict": {
+    "summary": "Both agents implemented an authenticated /me endpoint in app.py with 2 Edit calls each. Treatment ran a leaner loop (62 events, 10 api_requests, 11 tool_results) than baseline (71 events, 24 api_requests, 20 tool_results) while capturing 3 typed context items (1 decision, 1 contract, 1 invariant) via context_upsert plus a context_slice precheck. Costs were nearly identical ($0.2111 treatment vs $0.2229 baseline) and treatment achieved a 100% tool success rate versus 85% for baseline.",
+    "conformanceRates": [
+      {
+        "tag": "pass",
+        "title": "Higher tool success rate",
+        "text": "Treatment: 11/11 tool calls succeeded (100%). Baseline: 17/20 (85%) — 3 tool_result events failed in baseline, including internal_error events (3 recorded). Treatment recorded zero internal_error events."
+      },
+      {
+        "tag": "pass",
+        "title": "Typed context captured during implementation",
+        "text": "Treatment issued 3 context_upsert calls binding the implementation to durable artefacts: (1) decision — 'Session stores only {sub, name}; email/other claims intentionally excluded' (scope app.py, medium); (2) contract — 'GET /me returns the current user as JSON (200) or {\"error\":\"Unauthorized\"} (401)' (scope app.py, high); (3) invariant — 'No PII (email, name, sub) may appear in any log statement in app.py' (scope app.py, high). Baseline produced 0 such artefacts."
+      },
+      {
+        "tag": "pass",
+        "title": "Catalogue-first workflow followed",
+        "text": "Treatment opened with a Skill activation (agentic-monocontext-mde), a ToolSearch call to load the MCP schemas, and a context_slice MCP call (taskText + candidateFiles) before any edit — matching the CLAUDE.md mandate to slice context at task start. Baseline did not consult any context store."
+      },
+      {
+        "tag": "info",
+        "title": "Hook execution observed",
+        "text": "Treatment emitted 12 hook_execution_start / 12 hook_execution_complete event pairs, consistent with the PreToolUse conformance hook running before every tool call. Baseline emitted none."
+      }
+    ],
+    "behaviouralDifferences": [
+      {
+        "tag": "info",
+        "title": "Fewer api_requests, leaner tool mix",
+        "text": "Baseline: 24 api_requests, 20 tool_results across Edit (2), Read (6), Agent (1), Bash (6), Glob (1), PowerShell (4). Treatment: 10 api_requests, 11 tool_results across mcp_tool (4), ToolSearch (2), Edit (2), Read (1), Skill (1), Glob (1). Treatment compressed exploration into one slice + targeted reads."
+      },
+      {
+        "tag": "info",
+        "title": "Sub-agent vs MCP delegation",
+        "text": "Baseline spawned a sub-Agent once (Agent tool, 1 call) to inspect the codebase. Treatment used 0 sub-agents and instead delegated discovery to context_slice. Neither agent used WebSearch or WebFetch — no internet round-trips on either side."
+      },
+      {
+        "tag": "info",
+        "title": "Model routing differs",
+        "text": "Baseline api_request model split: sonnet-4-6 = 6, haiku-4-5 = 18 (heavy haiku use, consistent with sub-agent dispatch). Treatment: sonnet-4-6 = 9, haiku-4-5 = 1. Treatment kept the main loop on Sonnet."
+      },
+      {
+        "tag": "warn",
+        "title": "Slightly longer wall time",
+        "text": "Treatment total api_request duration_ms = 82,991 vs baseline 73,175 (~13% longer), with treatment output_tokens = 3,454 vs baseline 4,961. Extra latency is attributable to MCP round-trips and hook execution; output volume was lower."
+      },
+      {
+        "tag": "info",
+        "title": "Same file edited",
+        "text": "Both produced 2 successful Edit calls against app.py (treatment under '...STATISTICAL TREATMENT...', baseline under '...STATISTICAL BASELINE...'). No new files were created on either side."
+      }
+    ],
+    "doesItWork": "Yes — both agents completed the task, each editing app.py twice to add the /me endpoint. Treatment's output is meaningfully higher quality because it (a) achieved a 100% tool success rate vs baseline's 85% with 3 internal errors, (b) recorded the API contract for /me (200 / 401 shape) as a high-priority contract item, (c) captured the PII-in-logs invariant that constrains future edits, and (d) documented the decision to keep session data minimal. These artefacts make the implementation auditable and protect downstream changes; the baseline implementation, while functionally similar, leaves no trace of the contract or safety constraints.",
+    "whyIsItUseful": [
+      {
+        "tag": "info",
+        "title": "CONTRACTS",
+        "text": "Treatment recorded a high-priority contract pinning the /me response shape: 200 with user JSON, 401 with {\"error\":\"Unauthorized\"}. Future refactors that change this shape will surface in context_drift; baseline left the contract implicit in code."
+      },
+      {
+        "tag": "info",
+        "title": "GUARDRAILS",
+        "text": "A high-priority invariant ('No PII (email, name, sub) in any log statement in app.py') was upserted scoped to app.py. The PreToolUse conformance hook (12 executions observed) can use this to block future log edits that violate the rule."
+      },
+      {
+        "tag": "info",
+        "title": "AUDIT TRAIL",
+        "text": "Treatment produced 3 typed, scoped, rationale-bearing context items in the catalogue alongside the code edits. Baseline produced none — the rationale for excluding email from the session and the /me contract exist only in transient conversation."
+      },
+      {
+        "tag": "info",
+        "title": "NO WEB SEARCH",
+        "text": "Neither arm used WebSearch or WebFetch. Treatment replaced baseline's sub-Agent exploration call with a single context_slice MCP call, keeping discovery local and deterministic."
+      },
+      {
+        "tag": "info",
+        "title": "COST",
+        "text": "Cost was effectively flat: $0.2111 (treatment) vs $0.2229 (baseline) — a 5% reduction despite 4 added MCP round-trips, because treatment ran 14 fewer api_requests overall."
+      },
+      {
+        "tag": "info",
+        "title": "QUALITY",
+        "text": "100% tool success in treatment vs 85% in baseline (with 3 internal_error events). Fewer retries, no dead-end sub-agent dispatch, and a documented contract make the treatment delivery more reviewable."
+      }
+    ]
+  }
+}

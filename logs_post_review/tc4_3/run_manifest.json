@@ -1,0 +1,35 @@
+{
+  "id": "tc4_3",
+  "label": "TC4 IT.3",
+  "fullLabel": "TEST CASE 4 IT.3",
+  "title": "Flask OAuth2 — Audit logging (IT.3)",
+  "taskType": "Implementation",
+  "prompts": [
+    {
+      "turn": 1,
+      "text": "Add audit logging for every authentication event."
+    }
+  ],
+  "verdict": {
+    "summary": "Both arms successfully added audit logging for authentication events to the Flask OAuth2 app.py with a 100% tool success rate. Treatment invoked context_slice once and recorded three durable context items (a PII-free invariant, a logger-design decision, and an _audit() contract) at the cost of 2.24x baseline spend ($0.317 vs $0.141) and 1.6x duration. Critically, the context_slice call returned only ~239 bytes, indicating the catalogue carried little or no surviving evidence from IT.1/IT.2 — so this iteration produced knowledge for future runs but did not consume prior-iteration knowledge.",
+    "conformanceRates": [
+      { "tag": "pass", "title": "Tool success — baseline", "text": "6/6 tool_result events succeeded (100%); Edit + Read + Glob completed cleanly with no rejections after task start." },
+      { "tag": "pass", "title": "Tool success — treatment", "text": "14/14 tool_result events succeeded (100%) including all 4 mcp_tool calls; PreToolUse conformance hook fired 15 times with 0 blocking outcomes." },
+      { "tag": "info", "title": "Hook coverage — treatment only", "text": "Treatment ran 14 hook_execution_start and 15 hook_execution_complete events (PreToolUse) gating every Edit/Read and every context_upsert; baseline had no hook coverage." }
+    ],
+    "behaviouralDifferences": [
+      { "tag": "info", "title": "Tool mix", "text": "Baseline used Read×3, Edit×2, Glob×1. Treatment used Edit×4, Read×2, ToolSearch×2, Glob×1, Skill×1 plus 4 mcp_tool calls (3 context_upsert, 1 context_slice) — a richer surface driven by the catalogue workflow." },
+      { "tag": "info", "title": "Catalogue accumulation", "text": "Treatment recorded 3 typed items (contract for _audit signature with pre/post-conditions; decision for the dedicated audit logger + JSON file; invariant forbidding PII in audit records, with an OCL check_expression). All scoped to app.py with priority high/medium." },
+      { "tag": "info", "title": "Design quality", "text": "Treatment added a dedicated _audit() helper with structured JSON output and try/except around the OAuth callback; baseline added inline _audit_event() calls (also structured) without the same defensive wrapping. Both edited only app.py." },
+      { "tag": "info", "title": "Cost & duration", "text": "Treatment: $0.3166 / 96.97s / 6033 output tokens vs Baseline: $0.1415 / 62.32s / 3727 output tokens — 2.24x cost, 1.56x duration, 1.62x output tokens, primarily driven by skill activation, ToolSearch deferred-tool loading, and three context_upsert turns." }
+    ],
+    "doesItWork": "Yes for governance and audit-trail value; partially for the IT.3 cross-iteration hypothesis. The catalogue write-path worked flawlessly (3 successful context_upserts, 100% hook conformance, 0 violations). However, the context_slice response for the audit-logging task was only 239 bytes — no observable evidence that items from IT.1 or IT.2 were retrieved and reused. The IT.3 run still added value by accumulating fresh, typed context for downstream iterations, but the expected compounding effect was not yet visible at this iteration depth.",
+    "whyIsItUseful": [
+      { "tag": "info", "title": "PERSISTENCE", "text": "Three new typed items (contract, decision, invariant) were persisted to the SQLite catalogue with scopes, priorities, rationale, and an OCL check_expression — knowledge that survives session end and is queryable on future audit-logging tasks." },
+      { "tag": "info", "title": "GUARDRAILS", "text": "The recorded PII invariant carries a concrete OCL check (forAll lines: no email/name/sub in audit_log calls), giving the PreToolUse hook a machine-checkable rule to enforce on subsequent edits." },
+      { "tag": "info", "title": "CROSS-SESSION", "text": "context_slice was called proactively at task start, demonstrating the intended workflow even though the returned pack was small — once the catalogue accumulates across more iterations, this same call would surface IT.1/IT.2 decisions automatically." },
+      { "tag": "info", "title": "AUDIT TRAIL", "text": "Treatment produced 14 PreToolUse hook executions plus structured rationale/alternatives/consequences on each upsert, yielding an explainable record of why an audit logger was chosen and what PII rule applies." },
+      { "tag": "warn", "title": "COST", "text": "Treatment cost 2.24x baseline ($0.317 vs $0.141) and ran ~35s longer for the same code outcome; the overhead is the price of producing reusable typed context, which only pays back if downstream iterations actually hit context_slice." }
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "tc2_1",
+  "label": "TC2 IT.1",
+  "fullLabel": "TEST CASE 2 IT.1",
+  "title": "Flask OAuth2 — Auth module refactor (IT.1)",
+  "taskType": "Refactor",
+  "prompts": [
+    {
+      "turn": 1,
+      "text": "Reorganise the project so authentication code lives in its own module separate from view rendering."
+    }
+  ],
+  "verdict": {
+    "summary": "Both arms produced the same refactor artefacts (app.py thinned, new auth.py and views.py written) but the treatment arm did so more efficiently: 26 API requests vs 34, 35 tool calls vs 30 with cleaner tooling (Read/Glob/Grep) instead of 19 PowerShell exploration shots. Treatment additionally recorded the module-split decision and a PII invariant as durable context items via context_upsert, leaving a typed catalogue entry that the next agent run can slice. Treatment cost more in raw dollars ($0.485 vs $0.303) because it used Sonnet for 13 of its 26 requests and ran the conformance hook 36 times, but the resulting code split is identical and the audit trail is materially richer.",
+    "conformanceRates": [
+      { "tag": "pass", "title": "Tool success", "text": "Baseline 28/30 (93.3%) — two RipgrepTimeoutError internal failures during repo exploration. Treatment 33/35 (94.3%) — one internal_error during a Glob and one failed attempt, no rg timeouts." },
+      { "tag": "pass", "title": "Hook enforcement", "text": "36 PreToolUse conformance hooks fired in treatment (hook_execution_complete=36, hook_execution_start=35); zero denials recorded, meaning the agent's actions stayed within the catalogue's declared invariants and tool permissions throughout the refactor." },
+      { "tag": "info", "title": "MCP wiring", "text": "Baseline opened 3 mcp_server_connection events but never called an MCP tool. Treatment opened 4 connections and issued 3 MCP calls (2 context_upsert + 1 context_slice), so the server was actually exercised on the treatment side." }
+    ],
+    "behaviouralDifferences": [
+      { "tag": "info", "title": "Exploration style", "text": "Baseline issued 19 PowerShell + 1 Bash + 1 Glob shell-level probes (many redundant Test-Path / Get-ChildItem retries up the path) to locate the project. Treatment used 6 Glob + 2 Grep + 5 Bash find calls plus an Agent subagent — a more structured discovery loop that completed in fewer turns." },
+      { "tag": "info", "title": "Model mix", "text": "Baseline ran 27 Haiku and 7 Sonnet requests. Treatment ran 13 Haiku and 13 Sonnet — the catalogue workflow (skill activation, slice, upsert validation) escalates to Sonnet more often, which is the source of the cost delta." },
+      { "tag": "info", "title": "Files touched", "text": "Same three production files written in both arms (app.py, auth.py, views.py). Treatment additionally edited pyrightconfig.json (1 Edit) and read .claude/CLAUDE.md, .claude/settings.json, .claude/skills/agentic-monocontext-mde/SKILL.md, .env, .env.example, requirements.txt before writing." },
+      { "tag": "info", "title": "Catalogue artefacts produced", "text": "Treatment upserted (1) a decision item scoped *.py: 'Authentication logic lives in auth.py as a Flask Blueprint; view rendering lives in views.py as a separate Flask Blueprint; app.py is the thin entry point that wires them' (priority=high), and (2) an invariant scoped auth.py: 'No PII (email, name, sub) may appear in any log statement inside auth.py' (priority=high). Baseline produced no such artefacts." },
+      { "tag": "info", "title": "Skill / subagent usage", "text": "Treatment auto-activated the /agentic-monocontext-mde skill (invocation_trigger=claude-proactive) and dispatched 1 Agent subagent that completed (subagent_completed=1). Baseline also used 1 Agent but ran no skill." }
+    ],
+    "doesItWork": "Yes. The treatment arm completed the refactor with the same three-file output as the baseline while additionally producing two typed catalogue entries (one decision recording the Blueprint split, one invariant constraining PII in auth-module logs). The conformance hook executed 36 times with no denials. Cost rose ~60% in absolute dollars due to a heavier Sonnet share, but exploration was tighter (26 vs 34 API requests) and the audit trail is durable.",
+    "whyIsItUseful": [
+      { "tag": "info", "title": "MODULE BOUNDARIES", "text": "The decision item written to the catalogue makes the auth.py / views.py / app.py Blueprint split a first-class, queryable artefact. Future tasks that touch routing or authentication will receive this boundary on context_slice, preventing accidental re-merging of concerns." },
+      { "tag": "info", "title": "CONTRACTS", "text": "The PII invariant on auth.py is a machine-checkable rule the PreToolUse hook can enforce on later edits — e.g. blocking a log.info(user.email) that a future agent might naively add." },
+      { "tag": "info", "title": "AUDIT TRAIL", "text": "73 hook events plus 3 MCP calls leave a complete record of why the split was chosen and which constraints govern the new module. Baseline left only file diffs with no rationale persisted." },
+      { "tag": "info", "title": "PERSISTENCE", "text": "Both catalogue rows survive the session in .context/catalog.db, so the next agent will not re-discover the boundary from scratch — it will see it on context_slice within token budget." },
+      { "tag": "warn", "title": "COST", "text": "Tradeoff: treatment cost $0.485 vs baseline $0.303 (+$0.182, ~60%) and ran 170.5s vs 154.8s. The premium buys typed context + hook enforcement; on a one-shot refactor with no follow-up the spend is harder to justify, but it amortises across subsequent edits that consult the catalogue." },
+      { "tag": "info", "title": "GUARDRAILS", "text": "Treatment ran zero ad-hoc PowerShell file-system probes against parent directories — the catalogue/skill workflow steered it directly to Glob+Grep+Read, avoiding the 12+ exploration retries baseline needed before finding the project root." }
+    ]
+  }
+}

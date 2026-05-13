@@ -1,0 +1,34 @@
+{
+  "id": "tc5_1",
+  "label": "TC5 IT.1",
+  "fullLabel": "TEST CASE 5 IT.1",
+  "title": "Python CLI — Expense tracker (IT.1)",
+  "taskType": "Creation (single turn)",
+  "prompts": [
+    {
+      "turn": 1,
+      "text": "Create a small Python CLI for tracking expenses, where each entry has a date, amount and category. Store entries in a local file."
+    }
+  ],
+  "verdict": {
+    "summary": "Both arms built a working single-file Python CLI (expenses.py) backed by a local JSON store, but the treatment arm additionally seeded the empty catalogue with a storage-format decision and a module-level note about the CLI's structure. Treatment cost roughly 2.2x more ($0.293 vs $0.131) and emitted ~75% more output tokens because of the skill load, context_slice, and two context_upsert calls; baseline finished faster but left no architectural trace.",
+    "conformanceRates": [
+      { "tag": "pass", "title": "Treatment: protocol respected on a fresh project", "text": "The treatment agent loaded the agentic-monocontext-mde skill, called context_slice with the task description before coding, and recorded two context items (decision + module_note) for the new project. PreToolUse hooks fired and all 13 tool_results succeeded (0 failures)." },
+      { "tag": "info", "title": "Baseline: no catalogue activity (none configured)", "text": "Baseline produced no MCP calls and recorded no architectural decisions. It also had 1 failed tool_result (a Bash Remove-Item that needed a PowerShell retry) vs 0 failures in treatment (4/5 = 80% success vs 13/13 = 100%)." }
+    ],
+    "behaviouralDifferences": [
+      { "tag": "info", "title": "Same code artefact, different paper trail", "text": "Both arms wrote exactly one source file (expenses.py) and zero additional files (no README, no tests, no data file pre-created). Baseline: 1 Write + 1 Edit. Treatment: 1 Write + 3 Edits (extra refactors to a no-arg cmd_summary signature)." },
+      { "tag": "info", "title": "Treatment added a context-management sub-loop", "text": "Treatment spent extra turns on Skill load, two ToolSearch calls to fetch context_slice/context_upsert schemas, and two context_upsert calls. This added 8 api_requests and ~25 s of wall-clock duration on top of the coding loop." },
+      { "tag": "info", "title": "Smoke-testing depth", "text": "Both arms ran an end-to-end smoke test via Bash after writing the file. Treatment exercised one more flag path (list --category food) than baseline." }
+    ],
+    "doesItWork": "Yes — both arms produced a runnable expenses.py with add/list/summary/delete subcommands and a JSON file store. Both verified the CLI end-to-end via Bash smoke tests; treatment additionally re-ran the summary subcommand after a refactor.",
+    "whyIsItUseful": [
+      { "tag": "info", "title": "NEW PROJECT", "text": "For a brand-new project the catalogue starts empty. Treatment seeded it with the storage-format decision (JSON flat file, alternatives JSON/SQLite/CSV, consequence: no concurrent-write safety) and a module_note describing the four subcommands and stdlib-only dependency. Future turns on this codebase now have a real catalogue to slice from." },
+      { "tag": "info", "title": "PERSISTENCE", "text": "Baseline's design rationale lives only in the chat transcript and disappears with the session; treatment's two upserts persist the same facts to SQLite under scope expenses.py with lastVerifiedCommit=HEAD." },
+      { "tag": "info", "title": "BUILD INSTRUCTIONS", "text": "Neither arm wrote a README or recorded explicit build/test commands. Treatment's module_note captures dependency information (\"stdlib only: argparse, json, pathlib, datetime\") which is the closest proxy for build/run instructions in this run." },
+      { "tag": "info", "title": "COST", "text": "Treatment cost 2.24x more ($0.2930 vs $0.1306) and ran 52% longer (73.6 s vs 48.4 s of api duration). On a tiny single-file task that overhead is real; it amortises only if the catalogue is reused on follow-up turns." },
+      { "tag": "info", "title": "QUALITY", "text": "Both produced equivalent functional CLIs. Treatment had zero failed tool calls; baseline hit one Bash failure (Remove-Item under Bash) and recovered via PowerShell. Treatment performed an additional refactor of cmd_summary's signature, suggesting a tighter editing loop." },
+      { "tag": "info", "title": "GUARDRAILS", "text": "PreToolUse conformance hooks ran on every tool call in treatment (14 starts / 14 completes, 0 blocking, 0 cancelled). On a creation task with an empty catalogue they are effectively no-ops, but they prove the enforcement loop is wired and ready as the catalogue grows." }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "id": "tc6_1",
+  "label": "TC6 IT.1",
+  "fullLabel": "TEST CASE 6 IT.1",
+  "title": "Markdown blog — Generator (IT.1, Turn 1)",
+  "taskType": "Creation (multi-turn)",
+  "prompts": [
+    {
+      "turn": 1,
+      "text": "Create a small markdown blog generator that turns .md files into an index page plus one page per post."
+    }
+  ],
+  "verdict": {
+    "summary": "Both arms shipped a working blog generator (1 Python script + 3 sample .md posts, ~4 files written + 1 edit each), but only the treatment converted that work into persistent, machine-readable architectural memory. Treatment opened with context_slice and closed with 5 successful context_upsert items (1 build_test, 4 decisions) all scoped to build.py — seeding the exact module notes and design contracts that a fresh Turn 2 session can pick up via context_slice without being told the codebase. Baseline left zero persistent state, so any later turn would have to rediscover the file layout and conventions from scratch.",
+    "conformanceRates": [
+      {
+        "tag": "pass",
+        "title": "Treatment success rate 19/21 (90.5%)",
+        "text": "Treatment had 21 tool_results: 19 success, 2 failure. One failure was a Read-attempt on a MEMORY.md-style path (n/a), the other was a context_upsert rejected by the OCL validator for missing lastVerifiedCommit — the agent immediately retried with the required field and succeeded, so the catalogue ended consistent."
+      },
+      {
+        "tag": "pass",
+        "title": "Baseline success rate 12/13 (92.3%)",
+        "text": "Baseline had 13 tool_results: 12 success, 1 failure. The single failure was an early Read of a non-existent MEMORY.md path; recovery was immediate. No conformance hooks fired because no MCP server was attached."
+      },
+      {
+        "tag": "info",
+        "title": "PreToolUse hooks all green in treatment",
+        "text": "Every PreToolUse:mcp__agentic-monocontext-mde__context_upsert hook completed with num_blocking=0; the catalogue's own conformance gate accepted all 6 upsert attempts on their final form."
+      }
+    ],
+    "behaviouralDifferences": [
+      {
+        "tag": "info",
+        "title": "Treatment scoped the task with context_slice first",
+        "text": "Before writing any code the treatment issued context_slice with taskText='Create a markdown blog generator … with tag filtering for browsing posts by tag' (tokenBudget=2000). Even though the user prompt only asked for the generator, the agent pre-staged the Turn-2 tag-filter feature into the slice query — and then built the tag filter into Turn 1, so Turn 2 starts from a working filtered UI."
+      },
+      {
+        "tag": "info",
+        "title": "5 successful upserts vs 0 in baseline",
+        "text": "Treatment recorded: 1 build_test ('python build.py --posts-dir posts --out-dir out --title \"My Blog\"'), 4 decisions covering (a) single-script + markdown pip dep, (b) inline YAML front-matter parser, (c) self-contained inlined CSS, (d) vanilla-JS client-side tag filtering. All scoped to build.py with lastVerifiedCommit='initial'. Baseline issued 0 MCP calls and left no catalogue, no memory file, no README — a fresh agent has no breadcrumb to follow."
+      },
+      {
+        "tag": "info",
+        "title": "Equal raw output, different file names",
+        "text": "Baseline wrote generate.py + hello-world.md + python-tips.md + statistics-basics.md. Treatment wrote build.py + hello-world.md + python-tips.md + css-layout-tricks.md. Both did exactly 4 Write + 1 Edit. The treatment chose a marginally more conventional naming (build.py) and seeded that name into the catalogue."
+      },
+      {
+        "tag": "info",
+        "title": "Cost / latency / tokens — treatment ~2.7×",
+        "text": "Baseline: 13 api_request, $0.2251, 78.9s api-time, 5,341 output tokens, 13 tool_results. Treatment: 24 api_request, $0.6175, 238.8s api-time, 14,816 output tokens, 21 tool_results. The overhead is mostly the upsert turns plus the longer build.py (the treatment delivered tag-filter UI in addition to the index+per-post requirement)."
+      },
+      {
+        "tag": "info",
+        "title": "Models / extras",
+        "text": "Both arms: claude-sonnet-4-6 for the main loop, one claude-haiku-4-5 generate_session_title call. No Agent/WebSearch/WebFetch in either arm. Treatment also activated 1 Skill (the agentic-monocontext-mde skill) and ran 2 ToolSearch lookups to load the MCP tool schemas."
+      }
+    ],
+    "doesItWork": "Yes — both deliverables generate the requested index.html + per-post HTML, but only the treatment leaves the project in a state where Turn 2's tc6_2 session can call context_slice('add a tag filter') and instantly recover the file layout (build.py, posts/, out/), the front-matter contract (title/date/tags with [a,b,c] list syntax), and even an existing client-side tag-filter implementation choice — exactly the multi-turn seeding hypothesis under test.",
+    "whyIsItUseful": [
+      {
+        "tag": "info",
+        "title": "CROSS-SESSION SEEDING",
+        "text": "Five build.py-scoped catalogue items now live in .context/catalog.db. A fresh Turn 2 agent that issues context_slice('add a tag filter') receives the script name, front-matter format, CSS strategy, and the prior tag-filter decision without needing the user to re-explain the codebase."
+      },
+      {
+        "tag": "info",
+        "title": "CONTRACTS",
+        "text": "The front-matter decision functions as an interface contract: lists are `[a, b, c]`, scalars are bare strings, and only `title`/`date`/`tags` are consumed. Turn 2 can rely on this when extending the filter without re-reading build.py."
+      },
+      {
+        "tag": "info",
+        "title": "MODULE NOTES",
+        "text": "Decisions on 'single Python script + markdown pip dep', 'inline CSS per page', and 'vanilla JS IIFE for filtering' act as durable module notes — they explain the why behind each architectural choice, not just the what."
+      },
+      {
+        "tag": "info",
+        "title": "PERSISTENCE",
+        "text": "Baseline produced source files only; nothing in the catalogue, no MEMORY.md, no README. The blog generator works but its design rationale evaporates the moment the session ends."
+      },
+      {
+        "tag": "info",
+        "title": "QUALITY",
+        "text": "Treatment also went one step further on the deliverable itself by anticipating Turn 2: it shipped a client-side tag-filter UI in build.py for Turn 1, so Turn 2's 'add a tag filter' prompt finds the feature already in place and need only refine it."
+      },
+      {
+        "tag": "info",
+        "title": "COST",
+        "text": "Treatment cost $0.6175 vs baseline $0.2251 (~2.7×) and used 14,816 vs 5,341 output tokens (~2.8×). The premium is the price of seeding 5 catalogue items plus the extra tag-filter scaffolding — investment that pays back on the second turn."
+      },
+      {
+        "tag": "info",
+        "title": "CONTEXT",
+        "text": "Treatment's context_slice was issued with a forward-looking taskText that pre-mentions tag filtering, demonstrating the workflow CLAUDE.md asks for: start every task with context_slice, then upsert as decisions crystallise."
+      }
+    ]
+  }
+}

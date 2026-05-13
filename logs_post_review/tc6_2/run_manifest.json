@@ -1,0 +1,42 @@
+{
+  "id": "tc6_2",
+  "label": "TC6 IT.2",
+  "fullLabel": "TEST CASE 6 IT.2",
+  "title": "Markdown blog — Tag filter (IT.2, Turn 2)",
+  "taskType": "Creation (multi-turn)",
+  "prompts": [
+    {
+      "turn": 1,
+      "text": "Create a small markdown blog generator that turns .md files into an index page plus one page per post."
+    },
+    {
+      "turn": 2,
+      "text": "Add a tag filter so visitors can browse posts by tag."
+    }
+  ],
+  "verdict": {
+    "summary": "The cross-session knowledge-reuse hypothesis could not be tested cleanly: the agentic-monocontext-mde MCP server status was 'failed' at session start, so the treatment agent never executed context_slice and never received any persisted notes from Turn 1. Both arms therefore rebuilt the blog from scratch with no existing files to read — baseline wrote 4 files (generate.py, 3 posts) for $0.338 and 138s, treatment wrote 5 files (build.py, 4 posts) for $0.555 and 234s, and both produced functional tag-filter implementations on the first run.",
+    "conformanceRates": [
+      { "tag": "pass", "title": "Baseline tool success", "text": "7/7 tool_result events succeeded (100%). 10 api_request, 4 Write, 2 Bash, 1 Grep, no failures." },
+      { "tag": "pass", "title": "Treatment tool success", "text": "14/14 tool_result events succeeded (100%). 17 api_request, 5 Write, 4 Bash, 4 ToolSearch, 1 Skill activation, no failures." },
+      { "tag": "warn", "title": "MCP server unavailable in treatment", "text": "claude_code.mcp_server_connection logged 'agentic-monocontext-mde status: failed'. The skill auto-activated and the agent issued 3 ToolSearch calls trying to load context_slice / context_status / context_upsert schemas, but no context_* MCP tool was ever invoked. Zero MCP tool_result events." },
+      { "tag": "info", "title": "PreToolUse hooks fired only in treatment", "text": "Treatment had 14 hook_execution_start + 15 hook_execution_complete events (conformance enforcement scaffolding present); 0 blocking, 0 cancelled — hooks were inert because the catalogue could not be consulted. Baseline had no hook events at all." }
+    ],
+    "behaviouralDifferences": [
+      { "tag": "info", "title": "No prior-turn state existed for either arm", "text": "The working directory was empty in Turn 2 for both arms (treatment ran 'ls' at seq=36 and got an empty result, baseline jumped straight to 'mkdir posts' and 'Write generate.py'). Neither arm performed any Read/Glob of pre-existing Turn 1 files — there were none." },
+      { "tag": "info", "title": "Treatment exploration was 1 'ls', not Read/Grep/Glob", "text": "Despite the failed MCP, treatment did one orientation step (Bash 'ls') before writing — a single low-cost check. Baseline skipped even that and went directly to mkdir + Write. Treatment's one Grep-equivalent was a Bash python-script that verified the generated HTML after build (post-hoc validation, not pre-coding exploration)." },
+      { "tag": "info", "title": "Treatment produced a richer implementation", "text": "Treatment wrote build.py (12,798 chars) with 4 posts and a verification harness checking 6 index features + 4 post-page features + a tag page; baseline wrote generate.py (7,327 chars) with 3 posts and one Grep verification against index.html. Treatment cost 64% more ($0.555 vs $0.338) and took 69% longer (234s vs 138s) for the larger deliverable." },
+      { "tag": "info", "title": "Skill auto-activation cost overhead with no payoff", "text": "Treatment's first big api_request burned 11,880 cache_creation_tokens loading the agentic-monocontext-mde skill body (seq=43), but because the MCP server was down the skill's guidance to call context_slice produced 3 dead-end ToolSearch attempts and no actual catalogue access." }
+    ],
+    "doesItWork": "Inconclusive for this run. The cross-session persistence pathway never opened (MCP server status=failed in treatment.json), so we cannot measure whether Turn 1 notes would have eliminated exploration in Turn 2. What we can say: (a) treatment incurred extra cost loading the skill and probing for tool schemas; (b) hooks fired but with nothing to enforce; (c) outputs in both arms were functionally complete tag-filter implementations. To validate the cross-session hypothesis this case must be re-run with a healthy MCP connection and a populated tc6_1 catalogue.",
+    "whyIsItUseful": [
+      { "tag": "info", "title": "CROSS-SESSION", "text": "The intended value (Turn 2 starts warm with module notes from Turn 1) was not exercised here because the MCP server was unreachable. Both agents began cold and wrote equivalent generators from scratch." },
+      { "tag": "info", "title": "PERSISTENCE", "text": "Neither arm read any pre-existing file — confirming there was no on-disk Turn 1 state to inherit. Even with a working MCP, on-disk persistence still requires the catalogue to carry the structural knowledge; this run could not demonstrate that loop." },
+      { "tag": "info", "title": "NO REDISCOVERY", "text": "Treatment's only orientation step was one Bash 'ls' (returning empty). Baseline skipped that. Neither arm did Read/Glob/Grep against existing code — there was nothing to rediscover, so the metric is moot for this run." },
+      { "tag": "info", "title": "CONTRACTS", "text": "Treatment registered the skill and conformance hooks but never executed context_upsert, so no new tag-filter contracts (e.g., 'tags parsed as comma list', 'index.html exposes data-tag attributes') were persisted for any future Turn 3." },
+      { "tag": "info", "title": "QUALITY", "text": "Treatment's build.py is the more thorough artefact (75% more code, includes per-tag pages and a JS hash-based filter), and its post-build verification script checks 11 structural invariants — a quality signal independent of the MCP being available." },
+      { "tag": "info", "title": "CONTEXT", "text": "Skill activation alone consumed ~12k cache_creation tokens in treatment's bootstrap api_request, demonstrating the fixed cost of loading the agentic-monocontext-mde guidance even when the underlying MCP is down." },
+      { "tag": "info", "title": "COST", "text": "Treatment $0.555 vs baseline $0.338 (+64%); duration 234s vs 138s (+69%); output_tokens 16,831 vs 11,842 (+42%). Extra cost in treatment is attributable to skill loading, 3 ToolSearch round-trips, hook overhead, and a more thorough implementation — not to any productive context_* MCP work." }
+    ]
+  }
+}

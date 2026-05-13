@@ -1,0 +1,88 @@
+{
+  "id": "tc4_1",
+  "label": "TC4 IT.1",
+  "fullLabel": "TEST CASE 4 IT.1",
+  "title": "Flask OAuth2 — Audit logging (IT.1)",
+  "taskType": "Implementation",
+  "prompts": [
+    {
+      "turn": 1,
+      "text": "Add audit logging for every authentication event."
+    }
+  ],
+  "verdict": {
+    "summary": "Both arms successfully added authentication audit logging to the Flask OAuth2 app.py, touching login/callback/logout events. The treatment arm went further by introducing a dedicated 'audit' logger with a structured _audit() helper and recorded three context items (one contract, one decision, one high-priority no-PII invariant), while the baseline used the existing application logger with ad-hoc log.info() calls and persisted no architectural rationale.",
+    "conformanceRates": [
+      {
+        "tag": "pass",
+        "title": "Treatment tool success: 13/13 (100%)",
+        "text": "All 13 tool_result events in the treatment arm reported success=true, including 4 MCP calls (3x context_upsert, 1x context_slice). Two PreToolUse conformance hooks fired (Edit, context_upsert) and both passed without blocking."
+      },
+      {
+        "tag": "pass",
+        "title": "Baseline tool success: 14/15 (93%)",
+        "text": "Baseline recorded 1 tool failure out of 15 results. No catalogue persistence means no conformance enforcement was possible."
+      },
+      {
+        "tag": "info",
+        "title": "Treatment loaded the catalogue skill",
+        "text": "Treatment invoked the Skill tool (agentic-monocontext-mde) and used ToolSearch twice to load MCP tool schemas before calling context_slice and three context_upsert operations — matching the project CLAUDE.md workflow."
+      }
+    ],
+    "behaviouralDifferences": [
+      {
+        "tag": "info",
+        "title": "Logging architecture diverged",
+        "text": "Baseline kept events on the existing app logger ('log') as inline log.info() / structured key=value strings inside each route. Treatment introduced a dedicated logging.getLogger('audit') and a reusable helper _audit(event, outcome, **extra) that emits one INFO line per event — enabling separate SIEM/audit-sink routing."
+      },
+      {
+        "tag": "info",
+        "title": "Catalogue persistence (treatment only)",
+        "text": "Treatment recorded 3 context items via context_upsert: (1) contract — _audit() signature, preconditions and postconditions, scope=app.py; (2) decision — dedicated audit logger with key=value format and alternatives considered; (3) invariant (priority=high) — 'No PII (email, name, sub) may appear in any log statement', with an OCL check_expression. Treatment also ran context_slice up-front with tokenBudget=3000."
+      },
+      {
+        "tag": "info",
+        "title": "Cost and exploration profile",
+        "text": "Baseline: 48 events, 14 api_request, $0.1463, 78.9s api duration, 5,383 output tokens, models sonnet-4-6 x5 + haiku-4-5 x9 (Explore subagent dispatched via Agent tool). Treatment: 76 events, 13 api_request, $0.3327, 119.1s api duration, 7,487 output tokens, models sonnet-4-6 x12 + haiku-4-5 x1 (no Agent subagent). Treatment cost roughly 2.3x baseline, attributable to MCP/skill overhead and additional sonnet calls."
+      },
+      {
+        "tag": "info",
+        "title": "Files touched were identical in scope",
+        "text": "Both arms edited only app.py. Baseline: 2 edits to app.py plus reads of app.py, requirements.txt, pyrightconfig.json, .env.example. Treatment: 3 edits to app.py plus 2 reads. No agent in either arm used WebSearch or WebFetch."
+      }
+    ],
+    "doesItWork": "Yes — in both arms the deliverable compiles structurally (Edit operations all returned success), and both add audit logging across the three OAuth2 endpoints. Treatment produces a more maintainable design (helper + dedicated logger) and the catalogue now carries the no-PII invariant and the _audit() contract as machine-checkable artefacts for future hook enforcement.",
+    "whyIsItUseful": [
+      {
+        "tag": "info",
+        "title": "PERSISTENCE",
+        "text": "Treatment left behind three durable, typed catalogue entries (contract, decision, invariant) that survive the session. Baseline left only the code; the rationale for using a dedicated logger versus inline log.info() and the PII-exclusion rule were not captured."
+      },
+      {
+        "tag": "info",
+        "title": "GUARDRAILS",
+        "text": "Treatment encoded a high-priority invariant: 'No PII (email, name, or sub) may appear in any log statement' with an OCL check_expression. This is exactly the class of rule a PreToolUse hook can enforce on future edits — preventing regressions where someone re-introduces user_info['email'] into an audit line."
+      },
+      {
+        "tag": "info",
+        "title": "CONTRACTS",
+        "text": "The treatment captured an explicit interface contract for _audit(event, outcome, **extra) including preconditions (non-empty event/outcome; no email/name/sub keys) and postconditions (exactly one INFO line on the 'audit' logger in 'event=X outcome=Y [k=v ...]' form). This pins the audit log format so downstream parsers/SIEM rules can rely on it."
+      },
+      {
+        "tag": "info",
+        "title": "AUDIT TRAIL",
+        "text": "Treatment provides both runtime audit (the _audit() function output) and a meta-audit (PreToolUse hook_execution_start/complete pairs around Edit and context_upsert calls, plus a context_slice/context_upsert sequence) — making it possible to reconstruct what context the agent consulted before each modification."
+      },
+      {
+        "tag": "info",
+        "title": "SECURITY",
+        "text": "By promoting the no-PII rule from an unwritten norm (a code comment at app.py line 11 in baseline) to a stored invariant with priority=high and a check expression, treatment converts a tacit security expectation into an enforceable, queryable artefact."
+      },
+      {
+        "tag": "info",
+        "title": "COST",
+        "text": "Treatment cost about 2.3x baseline ($0.3327 vs $0.1463) and added roughly 40 seconds of api duration. The overhead is the price of skill loading, ToolSearch schema lookups, and three catalogue writes — justified when the contract/invariant/decision will be reused or enforced across future tasks, but visible per-task."
+      }
+    ]
+  }
+}

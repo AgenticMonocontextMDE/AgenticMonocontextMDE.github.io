@@ -1,0 +1,98 @@
+{
+  "id": "tc3_1",
+  "label": "TC3 IT.1",
+  "fullLabel": "TEST CASE 3 IT.1",
+  "title": "Flask OAuth2 — Flask-Session backend refactor (IT.1)",
+  "taskType": "Refactor",
+  "prompts": [
+    {
+      "turn": 1,
+      "text": "Replace the cookie session backend with Flask-Session backed by the filesystem."
+    }
+  ],
+  "verdict": {
+    "summary": "Both arms successfully replaced the cookie session backend with filesystem-backed Flask-Session, editing app.py and adding flask-session>=0.8 to requirements.txt. Treatment was leaner (9 tool calls vs 14, $0.154 vs $0.188, 100% vs 92.9% success) and verified the install at runtime, while baseline spent extra effort on an Explore subagent and recovered from one failed shell command. Treatment had the agentic-monocontext-mde MCP connected but never invoked any context_* tool, so no architectural/security decisions were captured in the catalogue.",
+    "conformanceRates": [
+      {
+        "tag": "pass",
+        "title": "Treatment tool success: 100%",
+        "text": "All 9 tool_result events succeeded (3 Bash, 2 Edit, 2 Read, 2 Glob). No PreToolUse hook denials despite 10+ conformance checks firing."
+      },
+      {
+        "tag": "warn",
+        "title": "Baseline tool success: 92.9%",
+        "text": "13 of 14 tool_result events succeeded. One Bash failure (Get-ChildItem -Recurse on a path with bracket-quoted directories returned ShellError) forced a retry with find."
+      },
+      {
+        "tag": "info",
+        "title": "Conformance hooks fired silently",
+        "text": "Treatment recorded ~10 PreToolUse hook executions (Bash/Edit/Read/Glob) with num_blocking=0 across the board, confirming the catalogue gate ran but allowed every action."
+      }
+    ],
+    "behaviouralDifferences": [
+      {
+        "tag": "info",
+        "title": "Treatment skipped exploratory subagent",
+        "text": "Baseline launched an Agent (Explore subagent, 22.7s, claude-haiku-4-5) plus a Grep over the full tree. Treatment used only 2 Globs + 2 Reads + Bash to scope the change — no Agent/WebSearch/WebFetch in either arm."
+      },
+      {
+        "tag": "info",
+        "title": "Treatment validated the install at runtime",
+        "text": "Treatment ran `pip install flask-session>=0.8` and a `python -c \"from flask_session import Session\"` smoke test. Baseline only edited requirements.txt and assumed the package was installable."
+      },
+      {
+        "tag": "info",
+        "title": "Different requirements.txt placement",
+        "text": "Baseline inserted `flask-session>=0.8` immediately after `flask>=3.0`; treatment appended it at the end of the file. Functionally equivalent, stylistically divergent."
+      },
+      {
+        "tag": "info",
+        "title": "Treatment app.py edit was a single larger rewrite",
+        "text": "Baseline split the app.py change into two Edits (import then config). Treatment did a single multi-line Edit (1791-byte tool_input) covering imports + SESSION_TYPE/SESSION_FILE_DIR/Session(app) wiring."
+      },
+      {
+        "tag": "info",
+        "title": "Model mix shifted toward sonnet in treatment",
+        "text": "Baseline: 7 sonnet + 6 haiku api_request events (haiku driven by the Explore subagent). Treatment: 9 sonnet + 1 haiku (the haiku call was only for session title generation)."
+      }
+    ],
+    "doesItWork": "Yes for both. Each arm correctly imported `flask_session.Session`, set SESSION_TYPE='filesystem' with a SESSION_FILE_DIR, called `Session(app)`, and pinned `flask-session>=0.8` in requirements.txt. Treatment additionally verified pip install + import succeed; baseline did not run the package.",
+    "whyIsItUseful": [
+      {
+        "tag": "info",
+        "title": "COST",
+        "text": "Treatment cost $0.15383 vs baseline $0.18809 (~18% cheaper) and emitted 2189 vs 4064 output tokens (~46% fewer), largely because it skipped the Explore subagent fan-out."
+      },
+      {
+        "tag": "info",
+        "title": "QUALITY",
+        "text": "Treatment achieved 100% tool success rate (9/9) vs baseline's 92.9% (13/14, one ShellError on Get-ChildItem). Treatment also smoke-tested the new dependency, catching install-time failures the baseline would defer to first request."
+      },
+      {
+        "tag": "warn",
+        "title": "PERSISTENCE",
+        "text": "Treatment connected the agentic-monocontext-mde MCP server but issued ZERO context_upsert / context_slice / context_search calls. No architectural decision (why filesystem vs redis), no invariant (e.g. SESSION_FILE_DIR must be on a writable, gitignored, non-world-readable path), and no contract was persisted to the catalogue — a missed opportunity for a security-sensitive refactor."
+      },
+      {
+        "tag": "warn",
+        "title": "SECURITY",
+        "text": "Neither arm flagged that filesystem sessions leave plaintext pickled session data on disk under SESSION_FILE_DIR, that the directory should be 0700 and excluded from version control, or that SESSION_PERMANENT/SESSION_USE_SIGNER were left at defaults. Treatment in particular should have upserted these as invariant/note items but did not."
+      },
+      {
+        "tag": "info",
+        "title": "AUDIT TRAIL",
+        "text": "Treatment emitted hook_execution_start/_complete pairs around every tool call, giving a richer audit log (56 events vs baseline's 45). However, because no MCP context tools were invoked, the audit trail records WHAT changed but not WHY filesystem was chosen over signed cookies, redis, or sqlalchemy backends."
+      },
+      {
+        "tag": "info",
+        "title": "GUARDRAILS",
+        "text": "PreToolUse conformance hooks ran on every Edit/Bash/Read/Glob in treatment with num_blocking=0 — the catalogue gate was active and non-disruptive, but with an empty catalogue it had nothing to enforce."
+      },
+      {
+        "tag": "info",
+        "title": "CONTEXT",
+        "text": "Treatment leveraged the typed catalogue infrastructure (MCP server connection, hook gates) but did not populate it. Net effect for this task: indistinguishable from baseline in terms of durable context capture, despite the heavier instrumentation."
+      }
+    ]
+  }
+}

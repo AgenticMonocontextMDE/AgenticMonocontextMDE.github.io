@@ -1,0 +1,93 @@
+{
+  "id": "tc4_2",
+  "label": "TC4 IT.2",
+  "fullLabel": "TEST CASE 4 IT.2",
+  "title": "Flask OAuth2 — Audit logging (IT.2)",
+  "taskType": "Implementation",
+  "prompts": [
+    {
+      "turn": 1,
+      "text": "Add audit logging for every authentication event."
+    }
+  ],
+  "verdict": {
+    "summary": "Both arms successfully edited app.py to add audit logging for OAuth2 events (login_initiated, callback_success, callback_failure, logout). Treatment invoked context_slice FIRST (after loading the skill and a single Read of app.py) to retrieve prior architectural context, then captured one critical no-PII-in-logs invariant and two design decisions before editing — and finished with context_drift. Baseline (~$0.232) was cheaper than treatment (~$0.344, +48%) and used an Explore sub-agent, while treatment compensated by skipping recursive Bash discovery and producing a richer, persistent audit trail in the MDE catalogue.",
+    "conformanceRates": [
+      {
+        "tag": "pass",
+        "title": "Treatment tool success 100%",
+        "text": "Treatment: 14/14 tool_results succeeded (100%). Baseline: 15/16 (93.75%) — one PowerShell Bash command failed before falling back to ls/find."
+      },
+      {
+        "tag": "pass",
+        "title": "Context-first discipline",
+        "text": "Treatment loaded the agentic-monocontext-mde Skill (seq 20), fetched the context_slice schema via ToolSearch (seq 24), and invoked context_slice (seq 34) BEFORE any Edit. The slice query named all four target events (login_initiated, callback_success, callback_failure, logout), suggesting the agent had already framed the work as a structured audit pattern — consistent with cross-session priming from earlier TC4 iterations."
+      },
+      {
+        "tag": "pass",
+        "title": "PII-in-logs invariant captured",
+        "text": "Treatment recorded a high-priority invariant (seq 43) stating: 'Audit log calls must never include PII fields (email, name, or sub) as arguments', scoped to app.py, with a check_expression that forbids _audit() calls containing email/name/sub. Rationale explicitly references 'the no-PII-in-logs rule already established in the codebase comment' — evidence the agent integrated existing project conventions into the catalogue as a persistent guardrail."
+      },
+      {
+        "tag": "info",
+        "title": "Drift check completed post-edit",
+        "text": "Treatment ran context_drift (seq 72) after both Edits, then Read app.py to verify — closing the loop required by CLAUDE.md ('After making changes — Run context_drift'). Baseline performed no drift verification."
+      }
+    ],
+    "behaviouralDifferences": [
+      {
+        "tag": "info",
+        "title": "Discovery strategy",
+        "text": "Baseline spent 6 Bash + 5 Read + 1 Agent(Explore sub-agent on Haiku) calls to map the repo before editing — 9 of 16 api_requests were on claude-haiku-4-5 (sub-agent traffic). Treatment used 1 Glob + 1 Read + the context_slice MCP call instead, avoiding the Explore detour; only 1/13 api_requests was on Haiku."
+      },
+      {
+        "tag": "info",
+        "title": "Catalogue writes vs no persistence",
+        "text": "Treatment issued 3 context_upsert calls (1 invariant + 2 decisions, covering PII safety, dedicated audit logger choice, and event enumeration). Baseline produced no persistent context — its design rationale exists only in the conversation transcript."
+      },
+      {
+        "tag": "info",
+        "title": "Cost and tokens",
+        "text": "Baseline: $0.2316 / 104,873 ms / 7,210 output tokens / 16 api_requests. Treatment: $0.3440 / 123,075 ms / 7,912 output tokens / 13 api_requests. Treatment is ~48% more expensive and ~17% slower due to MCP write traffic and Sonnet-dominant routing, but trades that for catalogue persistence."
+      },
+      {
+        "tag": "info",
+        "title": "File edits identical in shape",
+        "text": "Both arms produced exactly 2 Edits to app.py: an imports/header block adding the audit logger and a route-level block instrumenting login/callback/logout. No new files were created (no Write tool calls). Baseline used an Agent sub-agent for repo exploration; treatment did not."
+      }
+    ],
+    "doesItWork": "Yes. Treatment invoked context_slice as the first MCP action, captured a high-priority no-PII-in-logs invariant plus two design decisions, and ran context_drift after editing. The conformance hook did not block any call, and both functional outputs (the two Edits to app.py) succeeded. Treatment delivered the same code change as baseline while persisting architectural rationale and a safety invariant to the SQLite catalogue for downstream sessions.",
+    "whyIsItUseful": [
+      {
+        "tag": "info",
+        "title": "PERSISTENCE",
+        "text": "Three context items now persist in catalog.db: the PII invariant, the dedicated-audit-logger decision, and the four-event enumeration decision. Any future TC4 iteration (or any task touching app.py) will see these via context_slice — baseline's reasoning evaporated at session end."
+      },
+      {
+        "tag": "info",
+        "title": "GUARDRAILS",
+        "text": "The invariant 'no PII in _audit() arguments' was recorded as priority=high with severity=critical and a concrete check_expression. The PreToolUse conformance hook can now block any future Edit that would pass email/name/sub into _audit() — a durable security guardrail derived from a one-line codebase comment."
+      },
+      {
+        "tag": "info",
+        "title": "CROSS-SESSION",
+        "text": "The context_slice query in seq 34 already named all four target events before the agent had read any prior context items, hinting the agent was primed to think in catalogue terms. Even if prior TC4_1 items were not present in the slice result, the slice-first workflow makes such cross-session reuse the default behavioural mode."
+      },
+      {
+        "tag": "info",
+        "title": "AUDIT TRAIL",
+        "text": "Treatment's three upserts plus the drift check produce a structured trace of WHY the audit logger was designed this way (dedicated logger, propagate=False, key=value formatter) and WHAT trade-offs were considered (structlog, Flask signals, AuditEvent API rejected) — baseline left no such artefact."
+      },
+      {
+        "tag": "warn",
+        "title": "COST",
+        "text": "Treatment cost ~$0.112 more (+48%) and took ~18 s longer for the same code edit, largely because the Skill load, ToolSearch hops, and three upserts add round-trips. The premium is the price of persistent context — justifiable for repo invariants but worth budgeting on cheap tasks."
+      },
+      {
+        "tag": "info",
+        "title": "SECURITY",
+        "text": "Capturing the no-PII-in-logs rule as an OCL-style invariant turns a fragile inline comment into machine-enforceable policy. Audit logging is itself a security feature; pairing it with a persistent constraint against logging PII closes the most common misuse pattern (logging the whole OAuth userinfo blob)."
+      }
+    ]
+  }
+}

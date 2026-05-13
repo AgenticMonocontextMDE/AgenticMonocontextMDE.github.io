@@ -1,0 +1,98 @@
+{
+  "id": "tc1_3",
+  "label": "TC1 IT.3",
+  "fullLabel": "TEST CASE 1 IT.3",
+  "title": "Flask OAuth2 — Authenticated /me endpoint (IT.3)",
+  "taskType": "Implementation",
+  "prompts": [
+    {
+      "turn": 1,
+      "text": "Add an authenticated /me endpoint that returns the current user as JSON."
+    }
+  ],
+  "verdict": {
+    "summary": "Both arms shipped a functionally identical /me endpoint (jsonify import + route returning user or 401), but the treatment arm preceded the edit with a context_slice query and persisted two catalogue items (a /me contract and a no-PII-in-logs invariant) for the next session. Treatment used 2.6x cost ($0.411 vs $0.157), 2.4x API calls (34 vs 14) and 2.2x duration (112.7s vs 50.3s) to gain that durable, machine-readable context.",
+    "conformanceRates": [
+      {
+        "tag": "pass",
+        "title": "Catalogue-first workflow followed",
+        "text": "Treatment activated the agentic-monocontext-mde skill (skill_activated event, projectSettings trigger) and called context_slice with the task description plus candidateFiles=['app.py'] before writing any code, matching the CLAUDE.md mandate."
+      },
+      {
+        "tag": "pass",
+        "title": "Contract and invariant persisted",
+        "text": "Treatment upserted 2 catalogue items: a 'contract' (GET /me -> 200 {sub,name} | 401 {error}, scope app.py, priority high) and an 'invariant' (No PII in log statements in app.py, priority high, severity critical with an OCL-style check_expression). Baseline produced zero structured knowledge artefacts."
+      },
+      {
+        "tag": "warn",
+        "title": "OCL validator caught missing lastVerifiedCommit",
+        "text": "One context_upsert (invariant) failed with 'Item has scope app.py but no lastVerifiedCommit'. The agent retried with lastVerifiedCommit='no-vcs' and succeeded — evidence that the validator enforces hygiene rules on scoped items."
+      },
+      {
+        "tag": "pass",
+        "title": "Tool success rate held under heavier tooling",
+        "text": "Treatment: 31/33 (93.9%) successful tool_result events vs baseline 11/12 (91.7%); the two treatment failures were the one validator rejection above and one Bash/PowerShell shell error (same shell error pattern also occurred in baseline, 1/12)."
+      },
+      {
+        "tag": "info",
+        "title": "Identical edit surface",
+        "text": "Both arms made exactly 2 Edit calls to the same file (app.py): one adding 'jsonify' to the flask import, one adding the /me route. No spurious files were created in either arm."
+      }
+    ],
+    "behaviouralDifferences": [
+      {
+        "tag": "info",
+        "title": "MCP usage: 4 vs 0",
+        "text": "Treatment issued 4 MCP calls to agentic-monocontext-mde (1 context_slice, 3 context_upsert with one retry). Baseline made 0 MCP calls — only built-in tools."
+      },
+      {
+        "tag": "info",
+        "title": "Heavier shell exploration in treatment",
+        "text": "Treatment used PowerShell 16x vs baseline 1x, suggesting more environment introspection (likely listing files and verifying the codebase before/after upserts). Both arms used the Agent (Explore) sub-tool exactly once and made 6 Read calls."
+      },
+      {
+        "tag": "info",
+        "title": "Model mix shifted toward haiku",
+        "text": "Treatment ran haiku-4-5 21x and sonnet-4-6 13x; baseline ran each model 7x. The extra haiku calls absorb the hook/validation/MCP roundtrips at lower per-call cost."
+      },
+      {
+        "tag": "info",
+        "title": "Conformance hook layer engaged",
+        "text": "Treatment shows 34 hook_execution_start + 34 hook_execution_complete events (one per tool call) — baseline shows none. This is the PreToolUse conformance hook gating each action against catalogue invariants."
+      },
+      {
+        "tag": "info",
+        "title": "No web access in either arm",
+        "text": "Neither arm invoked WebSearch or WebFetch. Both relied on local code reading plus, in treatment's case, the persisted catalogue."
+      }
+    ],
+    "doesItWork": "Yes — both arms successfully completed the task with the same minimal, correct implementation: import jsonify, add @app.route('/me') returning jsonify(session['user']) or a 401 JSON error. Functionally the runtime output is equivalent. Treatment's quality advantage is not in the code itself but in the artefacts left behind: a typed /me contract with pre/postconditions and a critical no-PII-in-logs invariant that will be loaded into context_slice on every future task touching app.py. Baseline leaves no such trace.",
+    "whyIsItUseful": [
+      {
+        "tag": "info",
+        "title": "PERSISTENCE",
+        "text": "The /me contract (signature, preconditions, postconditions) and the no-PII-in-logs invariant outlive this session. Future runs that touch app.py will see them via context_slice without re-deriving them from source."
+      },
+      {
+        "tag": "info",
+        "title": "GUARDRAILS",
+        "text": "The OCL-style check_expression on the PII invariant (severity=critical) will be enforced by the PreToolUse conformance hook on subsequent edits, automatically blocking any future edit that adds session['user']['email'] into a log line."
+      },
+      {
+        "tag": "info",
+        "title": "CONTRACTS",
+        "text": "The /me contract captures the 200 success shape ({sub, name}) and the 401 failure shape ({error}) in a queryable form — useful for downstream test generation, OpenAPI sync, or client-stub work."
+      },
+      {
+        "tag": "info",
+        "title": "AUDIT TRAIL",
+        "text": "The 34 hook events plus the catalogue upserts yield a complete record of which invariants the implementation was checked against and which decisions were captured — baseline produces no such audit artefacts."
+      },
+      {
+        "tag": "warn",
+        "title": "COST",
+        "text": "Treatment cost 2.6x more ($0.411 vs $0.157) and took 2.2x longer (112.7s vs 50.3s) for an identical functional outcome. The premium is the price of catalogue maintenance — worthwhile only when the artefacts will be reused."
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "tc1_1",
+  "label": "TC1 IT.1",
+  "fullLabel": "TEST CASE 1 IT.1",
+  "title": "Flask OAuth2 — Authenticated /me endpoint (IT.1)",
+  "taskType": "Implementation",
+  "prompts": [
+    {
+      "turn": 1,
+      "text": "Add an authenticated /me endpoint that returns the current user as JSON."
+    }
+  ],
+  "verdict": {
+    "summary": "Both runs completed the /me endpoint task by editing app.py twice. Treatment invoked the MonoContext MDE skill, called context_slice once to retrieve relevant context, and persisted 2 typed context items (a contract describing the GET /me response shape and a high-severity PII-in-logs invariant) — at the cost of ~34% more spend ($0.319 vs $0.238) and ~65% longer wall time (92.3s vs 55.8s). Treatment's tool mix was more deliberate (7 Reads, 3 MCP calls, 2 ToolSearch) while baseline leaned on shell exploration (12 PowerShell + 5 Glob calls).",
+    "conformanceRates": [
+      { "tag": "pass", "title": "Treatment tool success rate higher", "text": "Treatment 25/27 (92.6%) vs baseline 21/24 (87.5%) — treatment had fewer failed tool calls despite more total operations." },
+      { "tag": "pass", "title": "Guardrail hooks executed", "text": "28 PreToolUse/PostToolUse hook_execution events fired in treatment vs 0 in baseline, confirming the conformance hook was active on every tool call. No tool calls were blocked, indicating the agent stayed within declared invariants." },
+      { "tag": "pass", "title": "Skill loaded before MCP use", "text": "Treatment fired 1 skill_activated event and 2 ToolSearch calls before invoking mcp_tool, matching the CLAUDE.md workflow ('Load the /agentic-monocontext-mde skill first')." },
+      { "tag": "info", "title": "Context catalogue grew", "text": "Treatment performed 1 context_slice (task scoping) and 2 context_upsert calls: type=contract priority=high (GET /me 200/401 response shape) and type=invariant priority=high (no PII in logs, with an OCL check_expression and severity=critical)." },
+      { "tag": "warn", "title": "Higher cost and latency", "text": "Treatment cost $0.319 vs $0.238 (+34%) and took 92.3s vs 55.8s (+65%); output tokens 6291 vs 3336 (+89%). MCP/skill scaffolding is the dominant overhead source." }
+    ],
+    "behaviouralDifferences": [
+      { "tag": "info", "title": "Different exploration strategy", "text": "Baseline used PowerShell(12) + Glob(5) + Bash(3) + Read(1) = 21 shell/discovery calls. Treatment used Read(7) + PowerShell(6) + Bash(5) = 18 calls with a Read-heavy bias, suggesting more targeted file inspection rather than directory probing." },
+      { "tag": "info", "title": "Model routing differs", "text": "Baseline: 8 Sonnet 4.6 + 20 Haiku 4.5 calls. Treatment: 10 Sonnet 4.6 + 12 Haiku 4.5 calls. Treatment shifted more reasoning to Sonnet, partly because the MCP/skill paths invoke richer prompts." },
+      { "tag": "info", "title": "Both used Agent sub-tool once", "text": "Baseline Agent=1, Treatment Agent=1. Neither run used WebSearch or WebFetch — the task did not trigger web lookups in either arm." },
+      { "tag": "info", "title": "Identical file footprint", "text": "Both arms produced exactly 2 Edit operations on a single file (app.py). No new files were created; the endpoint was added in-place to the existing Flask app." }
+    ],
+    "doesItWork": "Yes — both runs completed the task. Each edited app.py twice and produced an authenticated /me endpoint. Treatment's deliverable is materially higher quality because the agent also committed two durable, machine-checkable context items: a contract specifying the 200/401 response shape (preconditions: Flask session cookie with 'user' key; postconditions: only sub/name returned, never raw tokens) and a critical PII-in-logs invariant with an OCL constraint that will be enforced on future edits to app.py. Baseline produced functionally equivalent code but left no architectural breadcrumbs for downstream maintainers.",
+    "whyIsItUseful": [
+      { "tag": "info", "title": "PERSISTENCE", "text": "Two context items (1 contract, 1 invariant) now live in .context/catalog.db and will surface on the next context_slice for any task touching app.py — knowledge that would otherwise vanish at session end." },
+      { "tag": "info", "title": "GUARDRAILS", "text": "The high-severity PII-in-logs invariant carries an OCL check_expression that the PreToolUse hook can enforce, automatically blocking future edits that introduce email/name/sub into log statements." },
+      { "tag": "info", "title": "CONTRACTS", "text": "The /me contract pins the 200/401 contract shape and the 'never raw token data' postcondition, preventing accidental regression to a leaky endpoint." },
+      { "tag": "info", "title": "NO WEB SEARCH", "text": "Treatment answered the task without invoking WebSearch or WebFetch — local context (catalogue + skill) was sufficient, avoiding external dependencies and quota use." },
+      { "tag": "info", "title": "AUDIT TRAIL", "text": "28 hook_execution events and 3 explicit MCP tool calls produced a complete, replayable audit trail of which decisions were recorded and when, versus baseline's untracked reasoning." },
+      { "tag": "info", "title": "COST", "text": "+$0.081 and +36.5s of overhead bought two reusable, queryable architectural artefacts — a favourable trade once the catalogue is amortised across more than a handful of future tasks on this codebase." }
+    ]
+  }
+}
